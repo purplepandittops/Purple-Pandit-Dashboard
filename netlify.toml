@@ -1,0 +1,12 @@
+# OutboundIQ — Netlify config
+
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  # Increase timeout to 26s for large account sets (40 domains, 200+ accounts)
+  # Default is 10s which is too tight for multiple batched API calls
+  [functions."api"]
+    timeout = 26

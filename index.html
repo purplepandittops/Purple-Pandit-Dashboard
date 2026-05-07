@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>OutboundIQ — Instantly Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f4ff;--bg1:#ffffff;--bg2:#f7f8fc;--bg3:#eef1f8;--bg4:#e4e8f2;
+  --border:rgba(99,102,144,0.18);--border2:rgba(99,102,144,0.32);--border3:rgba(99,102,144,0.48);
+  --text:#0f1120;--text2:#374060;--text3:#6b7280;
+  --accent:#4f6ef7;--accent2:#3d5ce8;--accent-bg:rgba(79,110,247,0.08);
+  --green:#16a34a;--green-bg:rgba(22,163,74,0.08);
+  --red:#dc2626;--red-bg:rgba(220,38,38,0.08);
+  --amber:#d97706;--amber-bg:rgba(217,119,6,0.08);
+  --teal:#0891b2;--teal-bg:rgba(8,145,178,0.08);
+  --purple:#7c3aed;--purple-bg:rgba(124,58,237,0.08);
+  --coral:#ea580c;--coral-bg:rgba(234,88,12,0.08);
+  --cyan:#0284c7;--cyan-bg:rgba(2,132,199,0.08);
+  --pink:#db2777;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.12);--border3:rgba(255,255,255,0.2);
+  --text:#e2e5ef;--text2:#7e8494;--text3:#4a5060;
+  --accent:#5B7FFF;--accent2:#7B96FF;--accent-bg:rgba(91,127,255,0.08);
+  --green:#2ecc8f;--green-bg:rgba(46,204,143,0.09);
+  --red:#f05050;--red-bg:rgba(240,80,80,0.09);
+  --amber:#f0a030;--amber-bg:rgba(240,160,48,0.09);
+  --teal:#22d4bf;--teal-bg:rgba(34,212,191,0.09);
+  --purple:#9d7ffa;--purple-bg:rgba(157,127,250,0.09);
+  --coral:#f07060;--coral-bg:rgba(240,112,96,0.09);
+  --cyan:#38bdf8;--cyan-bg:rgba(56,189,248,0.09);
+  --pink:#e879f9;
+  --font:'Syne',sans-serif;--mono:'DM Mono',monospace;
+  --r:8px;--rl:12px;--rxl:16px;
+  --shadow:0 8px 32px rgba(99,102,144,0.15);
+  --shadow-sm:0 2px 12px rgba(99,102,144,0.1);
+}
+html{font-size:14px}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow:hidden}
+
+/* ═══ SCROLLBAR ═══ */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg3)}
+::-webkit-scrollbar-thumb{background:#c4c9df;border-radius:2px}
+
+/* ═══ SIDEBAR ═══ */
+.sb{width:216px;height:100vh;background:linear-gradient(160deg,#1e2560 0%,#2d3a8c 60%,#4f46e5 100%);border-right:none;display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;z-index:50;box-shadow:4px 0 24px rgba(79,110,247,0.18)}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;gap:10px}
+.logo-mark{width:32px;height:32px;background:linear-gradient(135deg,#5B7FFF 0%,#9d7ffa 100%);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0;position:relative}
+.logo-mark::after{content:'';position:absolute;inset:0;border-radius:8px;background:inherit;filter:blur(8px);opacity:.4;z-index:-1}
+.logo-t{font-size:14px;font-weight:800;letter-spacing:-0.02em;color:#ffffff}
+.logo-s{font-size:9px;color:rgba(255,255,255,0.5);letter-spacing:0.1em;text-transform:uppercase;font-family:var(--mono)}
+.sb-nav{padding:10px 8px;flex:1;overflow-y:auto}
+.nl{font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:.12em;text-transform:uppercase;font-family:var(--mono);padding:10px 10px 5px;margin-top:4px}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:var(--r);color:rgba(255,255,255,0.82);font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s;user-select:none;position:relative;margin-bottom:1px}
+.ni:hover{background:rgba(255,255,255,0.12);color:#ffffff}
+.ni.active{background:rgba(255,255,255,0.18);color:#ffffff}
+.ni.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:55%;background:#ffffff;border-radius:0 3px 3px 0}
+.ni svg{width:14px;height:14px;flex-shrink:0;opacity:.7}
+.ni.active svg{opacity:1}
+.nbadge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:99px;font-family:var(--mono);display:none;animation:badgePop .3s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes badgePop{from{transform:scale(0)}to{transform:scale(1)}}
+.sb-footer{padding:12px 16px;border-top:1px solid rgba(255,255,255,0.1)}
+.sync-row{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;transition:all .3s}
+.sdot.loading{background:var(--amber);animation:blink 1.2s ease-in-out infinite}
+.sdot.err{background:var(--red)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.stxt{font-size:10px;color:rgba(255,255,255,0.75);font-family:var(--mono);line-height:1.5}
+.sb-version{font-size:9px;color:rgba(255,255,255,0.3);font-family:var(--mono);margin-top:6px}
+
+/* ═══ TOPBAR ═══ */
+.main{flex:1;overflow-y:auto;overflow-x:hidden;height:100vh;scroll-behavior:smooth}
+.topbar{height:54px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:10px;background:rgba(255,255,255,0.92);position:sticky;top:0;z-index:40;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 1px 20px rgba(99,102,144,0.08)}
+.tb-title{font-size:15px;font-weight:800;letter-spacing:-0.02em;flex:1;display:flex;align-items:center;gap:8px}
+.tb-breadcrumb{font-size:12px;color:var(--text3);font-weight:400}
+
+/* ── Date Dropdown ── */
+.date-wrap{position:relative}
+.date-btn{display:flex;align-items:center;gap:7px;padding:6px 11px;border-radius:var(--r);background:#ffffff;border:1px solid var(--border2);color:#374060;font-size:11px;font-family:var(--mono);font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap;user-select:none}
+.date-btn:hover,.date-btn.open{border-color:var(--border2);color:var(--text)}
+.date-btn.open{border-color:rgba(91,127,255,.5);color:var(--accent2);background:var(--accent-bg)}
+.date-btn svg{width:11px;height:11px;flex-shrink:0;transition:transform .15s}
+.date-btn.open .chevron{transform:rotate(180deg)}
+.date-menu{position:absolute;top:calc(100%+5px);right:0;background:#ffffff;border:1px solid var(--border2);border-radius:var(--rl);padding:5px;min-width:190px;box-shadow:0 8px 32px rgba(99,102,144,0.18);z-index:300;opacity:0;transform:translateY(-8px) scale(.97);pointer-events:none;transition:all .18s cubic-bezier(.16,1,.3,1)}
+.date-menu.open{opacity:1;transform:translateY(0) scale(1);pointer-events:all}
+.dm-sect{font-size:9px;color:var(--text3);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;padding:6px 10px 3px}
+.dm-item{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600;color:var(--text2);transition:all .1s}
+.dm-item:hover{background:var(--bg2);color:var(--text)}
+.dm-item.active{background:var(--accent-bg);color:var(--accent2)}
+.dm-chip{font-size:9px;font-family:var(--mono);color:var(--text3);background:var(--bg3);padding:2px 6px;border-radius:4px}
+.dm-item.active .dm-chip{background:rgba(91,127,255,.15);color:var(--accent)}
+.dm-sep{height:1px;background:var(--border);margin:4px 0}
+.dm-custom{padding:7px 10px 10px}
+.dm-custom-row{display:flex;gap:5px;margin-top:5px}
+.dm-di{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:5px 7px;color:var(--text);font-size:10px;font-family:var(--mono);outline:none;-webkit-appearance:none}
+.dm-di:focus{border-color:var(--accent)}
+.dm-apply{margin-top:6px;width:100%;padding:6px;border-radius:6px;background:var(--accent);color:#fff;font-size:10px;font-family:var(--mono);font-weight:700;cursor:pointer;border:none;transition:opacity .12s}
+.dm-apply:hover{opacity:.85}
+
+/* ── Topbar buttons ── */
+.tbtn{display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:var(--r);border:1px solid var(--border2);background:#ffffff;color:#374060;font-size:11px;font-family:var(--mono);cursor:pointer;transition:all .15s;white-space:nowrap;font-weight:600}
+.tbtn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+.tbtn svg{width:11px;height:11px;flex-shrink:0}
+.tbtn.spin svg{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ═══ PAGES ═══ */
+.page{padding:20px 24px 40px;display:none;animation:fadeUp .25s ease both}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ═══ TOAST ═══ */
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:#ffffff;border:1px solid var(--border2);border-radius:var(--r);padding:11px 16px;font-size:12px;font-family:var(--mono);color:var(--text);box-shadow:0 8px 32px rgba(99,102,144,0.18);display:flex;align-items:center;gap:10px;max-width:320px;animation:toastIn .3s cubic-bezier(0.34,1.56,0.64,1);pointer-events:all}
+.toast.out{animation:toastOut .25s ease forwards}
+.toast.success{border-left:3px solid var(--green);color:var(--green)}
+.toast.error{border-left:3px solid var(--red);color:var(--red)}
+.toast.info{border-left:3px solid var(--accent);color:var(--accent2)}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateX(20px)}}
+
+/* ═══ SKELETON ═══ */
+.sk{background:linear-gradient(90deg,#eef1f8 25%,#e4e8f2 50%,#eef1f8 75%);background-size:200% 100%;animation:sk 1.5s infinite;border-radius:6px}
+@keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ═══ KPI CARDS ═══ */
+.mg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.mg3{grid-template-columns:repeat(3,1fr)!important}
+.mc{background:#ffffff;border:1px solid var(--border);border-radius:var(--rxl);padding:16px 18px;position:relative;overflow:hidden;transition:all .2s;cursor:default;box-shadow:0 2px 12px rgba(99,102,144,0.07)}
+.mc:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 8px 28px rgba(99,102,144,0.14)}
+.mc::before{content:'';position:absolute;top:0;left:0;bottom:0;width:4px;border-radius:16px 0 0 16px}
+.mc.blue::before{background:#4f6ef7}
+.mc.green::before{background:#16a34a}
+.mc.red::before{background:#dc2626}
+.mc.amber::before{background:#d97706}
+.mc.purple::before{background:#7c3aed}
+.mc.teal::before{background:#0891b2}
+.mc.coral::before{background:#ea580c}
+.mc.cyan::before{background:#0284c7}
+.mc-glow{position:absolute;top:-10px;right:-10px;width:80px;height:80px;border-radius:50%;opacity:.12;pointer-events:none;filter:blur(16px)}
+.mc.blue .mc-glow{background:var(--accent)}
+.mc.green .mc-glow{background:var(--green)}
+.mc.red .mc-glow{background:var(--red)}
+.mc.amber .mc-glow{background:var(--amber)}
+.mc.purple .mc-glow{background:var(--purple)}
+.mc.teal .mc-glow{background:var(--teal)}
+.mc.coral .mc-glow{background:var(--coral)}
+.mc.cyan .mc-glow{background:var(--cyan)}
+.mc-icon{position:absolute;top:14px;right:14px;opacity:.18}
+.mc-icon svg{width:26px;height:26px}
+.ml{font-size:9px;color:#374060;text-transform:uppercase;letter-spacing:.1em;font-family:var(--mono);margin-bottom:9px;font-weight:700}
+.mv{font-size:28px;font-weight:800;letter-spacing:-0.03em;line-height:1;margin-bottom:7px;font-variant-numeric:tabular-nums}
+.mc-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.md{font-size:10px;font-family:var(--mono);color:#6b7280}
+.chip{font-size:9px;font-family:var(--mono);font-weight:700;padding:2px 7px;border-radius:99px;display:flex;align-items:center;gap:3px}
+.chip.up{background:var(--green-bg);color:var(--green)}
+.chip.dn{background:var(--red-bg);color:var(--red)}
+.chip.flat{background:var(--bg3);color:var(--text2)}
+/* Sparkline in card */
+.mc-spark{margin-top:8px;height:28px;overflow:hidden}
+
+/* ═══ SECTION DIVIDERS ═══ */
+.sec-hd{display:flex;align-items:center;gap:10px;margin:22px 0 12px}
+.sec-hd-title{font-size:11px;font-weight:700;color:#374060;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+.sec-hd::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ═══ CHART CARDS ═══ */
+.cg{display:grid;gap:12px;margin-bottom:18px}
+.cg-21{grid-template-columns:2fr 1fr}
+.cg-11{grid-template-columns:1fr 1fr}
+.cg-111{grid-template-columns:1fr 1fr 1fr}
+.cg-1{grid-template-columns:1fr}
+.cc{background:#ffffff;border:1px solid var(--border);border-radius:var(--rxl);padding:18px;transition:all .2s;position:relative;box-shadow:0 2px 12px rgba(99,102,144,0.06)}
+.cc:hover{border-color:var(--border2);box-shadow:0 4px 20px rgba(99,102,144,0.1)}
+.ch{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;gap:8px}
+.ch-l{display:flex;flex-direction:column;gap:2px}
+.ct{font-size:13px;font-weight:700;letter-spacing:-.01em}
+.ct-sub{font-size:10px;color:#6b7280;font-family:var(--mono)}
+.cleg{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cli{display:flex;align-items:center;gap:5px;font-size:10px;color:#6b7280;font-family:var(--mono)}
+.cli-dash{width:16px;height:2px;border-radius:1px;flex-shrink:0}
+/* Chart tooltip */
+.chart-tip{position:fixed;background:#ffffff;border:1px solid var(--border2);border-radius:var(--r);padding:9px 12px;font-size:11px;font-family:var(--mono);pointer-events:none;z-index:1000;box-shadow:0 8px 32px rgba(99,102,144,0.18);min-width:130px;opacity:0;transition:opacity .1s}
+.chart-tip.show{opacity:1}
+.tip-date{font-size:10px;color:var(--text3);margin-bottom:6px;font-weight:600}
+.tip-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 0}
+.tip-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.tip-lbl{color:var(--text2)}
+.tip-val{color:var(--text);font-weight:700}
+
+/* ═══ SEARCH BAR ═══ */
+.search-wrap{position:relative;display:flex;align-items:center}
+.search-input{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:7px 10px 7px 30px;font-size:11px;font-family:var(--mono);color:#0f1120;outline:none;width:200px;transition:all .15s}
+.search-input:focus{border-color:var(--accent);width:240px}
+.search-icon{position:absolute;left:9px;color:var(--text3);width:13px;height:13px;pointer-events:none}
+
+/* ═══ TABLES ═══ */
+.tc{background:#ffffff;border:1px solid var(--border);border-radius:var(--rxl);overflow:hidden;margin-bottom:18px;box-shadow:0 2px 12px rgba(99,102,144,0.06)}
+.th2{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tt{font-size:13px;font-weight:700;color:#0f1120}
+.ts2{font-size:10px;color:#6b7280;font-family:var(--mono)}
+.tbl-actions{display:flex;gap:8px;align-items:center}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th{padding:9px 18px;text-align:left;font-size:9px;color:#374060;letter-spacing:.08em;text-transform:uppercase;font-family:var(--mono);border-bottom:1px solid var(--border);background:#eef1f8;white-space:nowrap;cursor:pointer;user-select:none;transition:color .12s;font-weight:700}
+th:hover{color:var(--text2)}
+th .sort-icon{display:inline-block;margin-left:3px;opacity:.4;font-size:9px}
+th.sorted-asc .sort-icon::after{content:'↑';opacity:1}
+th.sorted-desc .sort-icon::after{content:'↓';opacity:1}
+th .sort-icon::after{content:'↕'}
+td{padding:10px 18px;font-size:12px;color:var(--text2);border-bottom:1px solid var(--border);transition:background .1s;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(79,110,247,.04)}
+.tdp{font-weight:700;color:#0f1120;font-size:12.5px;max-width:240px;white-space:normal;word-break:break-word;line-height:1.3}
+.badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:99px;font-size:9px;font-weight:700;font-family:var(--mono)}
+.ba{background:var(--green-bg);color:var(--green)}
+.bp{background:var(--amber-bg);color:var(--amber)}
+.bd{background:var(--bg3);color:var(--text3)}
+.bcrit{background:var(--red-bg);color:var(--red)}
+/* mini inline bar */
+.ibar-wrap{display:flex;align-items:center;gap:7px}
+.ibar{flex:1;height:5px;background:var(--bg3);border-radius:99px;overflow:hidden;max-width:64px}
+.ibar-fill{height:100%;border-radius:99px;transition:width .5s ease}
+
+/* ═══ TIMELINE ═══ */
+.tg{margin-bottom:14px}
+.tg-label{font-size:9px;color:var(--text3);font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;padding:0 0 8px;display:flex;align-items:center;gap:8px}
+.tg-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.tg-card{background:#ffffff;border:1px solid var(--border);border-radius:var(--r);padding:14px 18px;display:flex;align-items:center;flex-wrap:wrap;gap:0;transition:all .15s;box-shadow:0 1px 6px rgba(99,102,144,0.06)}
+.tg-card:hover{border-color:var(--accent);box-shadow:0 4px 16px rgba(79,110,247,0.1)}
+.tg-stat{display:flex;flex-direction:column;gap:2px;padding:0 18px;min-width:80px}
+.tg-stat:first-child{padding-left:0}
+.tg-val{font-size:18px;font-weight:800;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+.tg-lbl{font-size:9px;color:#6b7280;font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.tg-div{width:1px;height:32px;background:var(--border);flex-shrink:0}
+.tg-date-chip{margin-left:auto;padding-left:18px;font-size:10px;color:var(--text3);font-family:var(--mono);display:flex;align-items:center;gap:5px}
+
+/* ═══ ALERTS ═══ */
+.al-list{display:flex;flex-direction:column;gap:9px}
+.al-item{background:#ffffff;border:1px solid var(--border);border-radius:var(--r);padding:13px 15px;display:flex;gap:11px;align-items:flex-start;transition:all .15s;cursor:pointer;box-shadow:0 1px 6px rgba(99,102,144,0.06)}
+.al-item:hover{border-color:var(--border2);transform:translateX(2px);box-shadow:0 4px 16px rgba(99,102,144,0.1)}
+.al-item.critical{border-left:3px solid var(--red)}
+.al-item.warning{border-left:3px solid var(--amber)}
+.al-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.al-icon.critical{background:var(--red-bg);color:var(--red)}
+.al-icon.warning{background:var(--amber-bg);color:var(--amber)}
+.al-icon.info{background:var(--accent-bg);color:var(--accent)}
+.al-body{flex:1;min-width:0}
+.al-title{font-size:12.5px;font-weight:700;margin-bottom:3px;color:#0f1120}
+.al-desc{font-size:11px;color:#6b7280;font-family:var(--mono);line-height:1.5}
+.al-meta{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+
+/* ═══ LEADERBOARD ═══ */
+.lb-podium{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:10px;margin-bottom:18px}
+.lb-card{background:#ffffff;border:1px solid var(--border);border-radius:var(--rxl);padding:16px;text-align:center;transition:all .2s;position:relative;overflow:hidden;box-shadow:0 2px 12px rgba(99,102,144,0.08)}
+.lb-card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 8px 28px rgba(99,102,144,0.14)}
+.lb-card.gold{border-color:rgba(217,119,6,.35);background:linear-gradient(160deg,#fffbeb,#ffffff)}
+.lb-card.gold::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--amber),#fcd34d)}
+.lb-card.silver::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#94a3b8,#cbd5e1)}
+.lb-card.bronze::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#cd7c3f,#e8a060)}
+.lb-rank{font-size:28px;margin-bottom:6px}
+.lb-name{font-size:12px;font-weight:700;margin-bottom:8px;color:#0f1120;word-break:break-word;line-height:1.3}
+.lb-rr{font-size:26px;font-weight:800;letter-spacing:-0.03em;margin-bottom:4px}
+.lb-sub{font-size:10px;color:#6b7280;font-family:var(--mono)}
+
+/* ═══ COMPARISON BARS ═══ */
+.cmp-list{display:flex;flex-direction:column;gap:0}
+.cmp-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.cmp-row:last-child{border:none}
+.cmp-rank{font-size:10px;font-family:var(--mono);color:var(--text3);width:22px;text-align:right;flex-shrink:0}
+.cmp-label{font-size:12px;font-weight:600;flex:0 0 180px;color:#0f1120;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp-track{flex:1;height:7px;background:var(--bg3);border-radius:99px;overflow:hidden;position:relative}
+.cmp-fill{height:100%;border-radius:99px;transition:width .8s cubic-bezier(0.16,1,.3,1)}
+.cmp-pct{font-size:11px;font-family:var(--mono);font-weight:700;flex:0 0 46px;text-align:right}
+.cmp-sent{font-size:10px;color:#6b7280;font-family:var(--mono);flex:0 0 60px;text-align:right}
+
+/* ═══ DOMAIN CARDS ═══ */
+.dom-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:18px}
+.dom-card{background:#ffffff;border:1px solid var(--border);border-radius:var(--rxl);padding:14px 16px;transition:all .2s;box-shadow:0 2px 8px rgba(99,102,144,0.07)}
+.dom-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 20px rgba(79,110,247,0.12)}
+.dom-domain{font-size:12.5px;font-weight:700;color:#3d5ce8;margin-bottom:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dom-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dom-stat-val{font-size:17px;font-weight:800;letter-spacing:-0.02em}
+.dom-stat-lbl{font-size:9px;color:#6b7280;font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.dom-hbar{margin-top:10px}
+.dom-htrack{height:5px;background:var(--bg3);border-radius:99px;overflow:hidden;margin-top:4px}
+.dom-hfill{height:100%;border-radius:99px;transition:width .6s ease}
+
+/* ═══ ERR / EMPTY ═══ */
+.err-box{background:#fff5f5;border:1px solid rgba(220,38,38,.25);border-radius:var(--r);padding:12px 16px;color:var(--red);font-family:var(--mono);font-size:11px;margin-bottom:16px;display:flex;align-items:center;gap:9px}
+.empty-box{text-align:center;padding:48px 20px;color:#6b7280;font-family:var(--mono);font-size:11px}
+
+/* ═══ LOADING OVERLAY ═══ */
+.page-loading{display:flex;align-items:center;justify-content:center;padding:60px;gap:10px;color:#374060;font-family:var(--mono);font-size:12px}
+.spin-dots{display:flex;gap:4px}
+.spin-dots span{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:dot-bounce .9s ease-in-out infinite}
+.spin-dots span:nth-child(2){animation-delay:.15s}
+.spin-dots span:nth-child(3){animation-delay:.3s}
+@keyframes dot-bounce{0%,80%,100%{transform:scale(.4);opacity:.3}40%{transform:scale(1);opacity:1}}
+
+/* ═══ EXPORT BTN ═══ */
+.export-btn{display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:6px;border:1px solid var(--border2);background:#ffffff;color:var(--text2);font-size:10px;font-family:var(--mono);cursor:pointer;transition:all .12s;font-weight:600}
+.export-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:1100px){.mg{grid-template-columns:repeat(2,1fr)}.cg-21{grid-template-columns:1fr}.cg-111{grid-template-columns:1fr 1fr}}
+@media(max-width:780px){.sb{display:none}.mg{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<!-- Toast container -->
+<div class="toast-wrap" id="toast-wrap"></div>
+<!-- Chart tooltip -->
+<div class="chart-tip" id="chart-tip">
+  <div class="tip-date" id="tip-date"></div>
+  <div id="tip-rows"></div>
+</div>
+
+<!-- ═══ SIDEBAR ═══ -->
+<nav class="sb">
+  <div class="sb-logo">
+    <div class="logo-mark">IQ</div>
+    <div>
+      <div class="logo-t">OutboundIQ</div>
+      <div class="logo-s">Instantly · v2</div>
+    </div>
+  </div>
+  <div class="sb-nav">
+    <div class="nl">Analytics</div>
+    <div class="ni active" onclick="goPage('overview',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Overview
+    </div>
+    <div class="ni" onclick="goPage('campaigns',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Campaigns
+    </div>
+    <div class="ni" onclick="goPage('domains',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      Domains
+    </div>
+    <div class="ni" onclick="goPage('timeline',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Timeline
+    </div>
+    <div class="nl">Insights</div>
+    <div class="ni" onclick="goPage('leaderboard',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      Leaderboard
+    </div>
+    <div class="nl">Health</div>
+    <div class="ni" onclick="goPage('alerts',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      Alerts
+      <span class="nbadge" id="alert-badge">0</span>
+    </div>
+  </div>
+  <div class="sb-footer">
+    <div class="sync-row">
+      <div class="sdot loading" id="sync-dot"></div>
+      <div class="stxt" id="sync-txt">Connecting…</div>
+    </div>
+    <div class="stxt" id="sync-range" style="padding-left:14px;opacity:.6"></div>
+    <div class="sb-version">OutboundIQ v7 · Instantly v2 API</div>
+  </div>
+</nav>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main" id="main">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="tb-title" id="page-title">
+      Overview
+      <span class="tb-breadcrumb" id="page-sub"></span>
+    </div>
+
+    <!-- Date range dropdown (hidden on overview) -->
+    <div class="date-wrap" id="date-wrap" style="display:none">
+      <div class="date-btn" id="date-btn" onclick="toggleDateMenu()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span id="date-lbl">Last 14 days</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="date-menu" id="date-menu">
+        <div class="dm-sect">Quick ranges</div>
+        <div class="dm-item" data-d="7"   onclick="pickDays(7,this)">Last 7 days <span class="dm-chip">1W</span></div>
+        <div class="dm-item active" data-d="14"  onclick="pickDays(14,this)">Last 14 days <span class="dm-chip">2W</span></div>
+        <div class="dm-item" data-d="30"  onclick="pickDays(30,this)">Last 30 days <span class="dm-chip">1M</span></div>
+        <div class="dm-item" data-d="60"  onclick="pickDays(60,this)">Last 60 days <span class="dm-chip">2M</span></div>
+        <div class="dm-item" data-d="90"  onclick="pickDays(90,this)">Last 90 days <span class="dm-chip">3M</span></div>
+        <div class="dm-item" data-d="180" onclick="pickDays(180,this)">Last 6 months <span class="dm-chip">6M</span></div>
+        <div class="dm-item" data-d="365" onclick="pickDays(365,this)">Last 12 months <span class="dm-chip">1Y</span></div>
+        <div class="dm-sep"></div>
+        <div class="dm-sect">Custom range</div>
+        <div class="dm-custom">
+          <div class="dm-custom-row">
+            <input class="dm-di" type="date" id="cs" placeholder="Start">
+            <input class="dm-di" type="date" id="ce" placeholder="End">
+          </div>
+          <button class="dm-apply" onclick="applyCustom()">Apply range</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="tbtn" id="refresh-btn" onclick="doRefresh()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.51"/></svg>
+      Refresh
+    </button>
+    <button class="tbtn" onclick="exportCurrentCSV()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export
+    </button>
+  </div>
+
+  <!-- ══ OVERVIEW ══ -->
+  <div class="page active" id="pg-overview">
+    <div id="ov-err"></div>
+    <div class="mg" id="ov-cards">
+      <div class="mc"><div class="sk" style="height:88px"></div></div>
+      <div class="mc"><div class="sk" style="height:88px"></div></div>
+      <div class="mc"><div class="sk" style="height:88px"></div></div>
+      <div class="mc"><div class="sk" style="height:88px"></div></div>
+      <div class="mc"><div class="sk" style="height:88px"></div></div>
+      <div class="mc"><div class="sk" style="height:88px"></div></div>
+      <div class="mc"><div class="sk" style="height:88px"></div></div>
+      <div class="mc"><div class="sk" style="height:88px"></div></div>
+    </div>
+    <div class="cg cg-21">
+      <div class="cc">
+        <div class="ch">
+          <div class="ch-l"><div class="ct">Email Activity</div><div class="ct-sub" id="ov-chart-period">Last 14 days</div></div>
+          <div class="cleg">
+            <div class="cli"><div class="cli-dash" style="background:var(--accent)"></div>Sent</div>
+            <div class="cli"><div class="cli-dash" style="background:var(--green)"></div>Replies</div>
+            <div class="cli"><div class="cli-dash" style="background:var(--amber);opacity:.6;border-top:2px dashed var(--amber);background:none;height:0"></div>Opened</div>
+          </div>
+        </div>
+        <canvas id="c-activity" height="190"></canvas>
+      </div>
+      <div class="cc">
+        <div class="ch"><div class="ch-l"><div class="ct">Reply Rate Trend</div><div class="ct-sub">Daily %</div></div></div>
+        <canvas id="c-rate" height="190"></canvas>
+      </div>
+    </div>
+    <div class="sec-hd"><div class="sec-hd-title">Campaign Performance</div></div>
+    <div class="tc">
+      <div class="th2">
+        <div class="tt">All Campaigns <span id="ov-camp-count" class="ts2"></span></div>
+        <div class="tbl-actions">
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="search-input" placeholder="Search campaigns…" oninput="filterTable('tb-ov-camps',this.value)" id="ov-search">
+          </div>
+          <button class="export-btn" onclick="exportTable('tb-ov-camps','campaigns')">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            CSV
+          </button>
+        </div>
+      </div>
+      <div class="tbl-wrap"><table>
+        <thead><tr>
+          <th onclick="sortTbl('tb-ov-camps',0,'s')">Campaign <span class="sort-icon"></span></th>
+          <th>Status</th>
+          <th onclick="sortTbl('tb-ov-camps',2,'n')">Sent <span class="sort-icon"></span></th>
+          <th onclick="sortTbl('tb-ov-camps',3,'n')">Opened <span class="sort-icon"></span></th>
+          <th onclick="sortTbl('tb-ov-camps',4,'n')">Replies <span class="sort-icon"></span></th>
+          <th onclick="sortTbl('tb-ov-camps',5,'n')">Opps <span class="sort-icon"></span></th>
+          <th onclick="sortTbl('tb-ov-camps',6,'n')">Reply Rate <span class="sort-icon"></span></th>
+          <th onclick="sortTbl('tb-ov-camps',7,'n')">Open Rate <span class="sort-icon"></span></th>
+          <th>Performance</th>
+        </tr></thead>
+        <tbody id="tb-ov-camps"></tbody>
+      </table></div>
+    </div>
+    <div class="sec-hd"><div class="sec-hd-title">Reply Rate Comparison</div></div>
+    <div class="cc" id="ov-cmp-card"><div id="ov-cmp"></div></div>
+  </div>
+
+  <!-- ══ CAMPAIGNS ══ -->
+  <div class="page" id="pg-campaigns">
+    <div id="camp-err"></div>
+    <div class="mg" id="camp-cards">
+      <div class="mc"><div class="sk" style="height:88px"></div></div>
+      <div class="mc"><div class="sk" style="height:88px"></div></div>
+      <div class="mc"><div class="sk" style="height:88px"></div></div>
+      <div class="mc"><div class="sk" style="height:88px"></div></div>
+    </div>
+    <div class="cc" style="margin-bottom:12px">
+      <div class="ch">
+        <div class="ch-l"><div class="ct">Daily Send Volume</div><div class="ct-sub" id="camp-daily-sub"></div></div>
+        <div class="cleg">
+          <div class="cli"><div class="cli-dash" style="background:var(--accent)"></div>Sent</div>
+          <div class="cli"><div class="cli-dash" style="background:var(--green)"></div>Replies</div>
+          <div class="cli"><div class="cli-dash" style="background:var(--amber);opacity:.6"></div>Opened</div>
+        </div>
+      </div>
+      <canvas id="c-camp-daily" height="190"></canvas>
+    </div>
+    <div class="cg cg-11">
+      <div class="cc">
+        <div class="ch"><div class="ch-l"><div class="ct">Volume Ranking</div><div class="ct-sub">Emails sent</div></div></div>
+        <canvas id="c-cvol" height="230"></canvas>
+      </div>
+      <div class="cc">
+        <div class="ch"><div class="ch-l"><div class="ct">Reply Rate Ranking</div><div class="ct-sub">% per campaign</div></div></div>
+        <canvas id="c-crr" height="230"></canvas>
+      </div>
+    </div>
+    <div class="tc">
+      <div class="th2">
+        <div class="tt">Campaigns <span id="camp-count" class="ts2"></span></div>
+        <div class="tbl-actions">
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="search-input" placeholder="Filter…" oninput="filterTable('tb-camps',this.value)">
+          </div>
+          <button class="export-btn" onclick="exportTable('tb-camps','campaigns')">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            CSV
+          </button>
+        </div>
+      </div>
+      <div class="tbl-wrap"><table>
+        <thead><tr>
+          <th onclick="sortTbl('tb-camps',0,'s')">Campaign <span class="sort-icon"></span></th>
+          <th>Status</th>
+          <th onclick="sortTbl('tb-camps',2,'n')">Sent <span class="sort-icon"></span></th>
+          <th onclick="sortTbl('tb-camps',3,'n')">Opened <span class="sort-icon"></span></th>
+          <th onclick="sortTbl('tb-camps',4,'n')">Replies <span class="sort-icon"></span></th>
+          <th onclick="sortTbl('tb-camps',5,'n')">Opportunities <span class="sort-icon"></span></th>
+          <th onclick="sortTbl('tb-camps',6,'n')">Reply Rate <span class="sort-icon"></span></th>
+          <th onclick="sortTbl('tb-camps',7,'n')">Open Rate <span class="sort-icon"></span></th>
+        </tr></thead>
+        <tbody id="tb-camps"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- ══ DOMAINS ══ -->
+  <div class="page" id="pg-domains">
+    <div id="dom-err"></div>
+    <div class="mg" id="dom-cards">
+      <div class="mc"><div class="sk" style="height:88px"></div></div>
+      <div class="mc"><div class="sk" style="height:88px"></div></div>
+      <div class="mc"><div class="sk" style="height:88px"></div></div>
+      <div class="mc"><div class="sk" style="height:88px"></div></div>
+    </div>
+    <!-- Domain summary cards -->
+    <div class="dom-grid" id="dom-summary-cards"></div>
+    <!-- Charts -->
+    <div class="cg cg-11">
+      <div class="cc">
+        <div class="ch">
+          <div class="ch-l"><div class="ct">Reply Rate by Domain</div><div class="ct-sub" id="dom-period">Last 14 days</div></div>
+          <div class="cleg">
+            <div class="cli"><div style="width:8px;height:8px;border-radius:2px;background:var(--green);flex-shrink:0"></div>≥3%</div>
+            <div class="cli"><div style="width:8px;height:8px;border-radius:2px;background:var(--accent);flex-shrink:0"></div>1-3%</div>
+            <div class="cli"><div style="width:8px;height:8px;border-radius:2px;background:var(--amber);flex-shrink:0"></div>&lt;1%</div>
+          </div>
+        </div>
+        <div style="overflow-y:auto;max-height:360px"><canvas id="c-dom-rr" height="250" style="display:block"></canvas></div>
+      </div>
+      <div class="cc">
+        <div class="ch"><div class="ch-l"><div class="ct">Domain Health Scores</div><div class="ct-sub">Average per domain</div></div></div>
+        <div style="overflow-y:auto;max-height:360px"><canvas id="c-dom-health" height="250" style="display:block"></canvas></div>
+      </div>
+    </div>
+    <div class="cc" style="margin-bottom:12px">
+      <div class="ch">
+        <div class="ch-l"><div class="ct">Domain Reply Rate Trend</div><div class="ct-sub">Daily % · top domains</div></div>
+        <div class="cleg" id="dom-trend-legend"></div>
+      </div>
+      <canvas id="c-dom-trend" height="200"></canvas>
+    </div>
+    <!-- Normal Distribution Chart -->
+    <div class="cc" style="margin-bottom:12px">
+      <div class="ch">
+        <div class="ch-l">
+          <div class="ct">Reply Rate Distribution</div>
+          <div class="ct-sub">Normal distribution curve · all domains · shows spread vs average</div>
+        </div>
+        <div class="cleg">
+          <div class="cli"><div class="cli-dash" style="background:var(--accent)"></div>Distribution</div>
+          <div class="cli"><div class="cli-dash" style="background:var(--green);border-top:2px dashed var(--green);background:none;height:0"></div>Mean</div>
+          <div class="cli"><div class="cli-dash" style="background:var(--amber);border-top:2px dashed var(--amber);background:none;height:0"></div>±1σ</div>
+        </div>
+      </div>
+      <canvas id="c-dom-dist" height="220"></canvas>
+    </div>
+    <div class="tc">
+      <div class="th2">
+        <div class="tt">Reply Rate by Domain</div>
+        <button class="export-btn" onclick="exportTable('tb-domain-stats','domains')">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          CSV
+        </button>
+      </div>
+      <div class="tbl-wrap"><table>
+        <thead><tr>
+          <th onclick="sortTbl('tb-domain-stats',0,'s')">Domain <span class="sort-icon"></span></th>
+          <th>Accounts</th>
+          <th onclick="sortTbl('tb-domain-stats',2,'n')">Sent <span class="sort-icon"></span></th>
+          <th onclick="sortTbl('tb-domain-stats',3,'n')">Replies <span class="sort-icon"></span></th>
+          <th onclick="sortTbl('tb-domain-stats',4,'n')">Reply Rate <span class="sort-icon"></span></th>
+          <th onclick="sortTbl('tb-domain-stats',5,'n')">Bounce Rate <span class="sort-icon"></span></th>
+          <th>Opened</th>
+          <th>Open Rate</th>
+          <th onclick="sortTbl('tb-domain-stats',8,'n')">Avg Health <span class="sort-icon"></span></th>
+        </tr></thead>
+        <tbody id="tb-domain-stats"></tbody>
+      </table></div>
+    </div>
+    <div class="tc">
+      <div class="th2">
+        <div class="tt">Sending Accounts</div>
+        <div class="tbl-actions">
+          <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="search-input" placeholder="Filter accounts…" oninput="filterTable('tb-accounts',this.value)">
+          </div>
+          <button class="export-btn" onclick="exportTable('tb-accounts','accounts')">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            CSV
+          </button>
+        </div>
+      </div>
+      <div class="tbl-wrap"><table>
+        <thead><tr>
+          <th onclick="sortTbl('tb-accounts',0,'s')">Email <span class="sort-icon"></span></th>
+          <th onclick="sortTbl('tb-accounts',1,'s')">Domain <span class="sort-icon"></span></th>
+          <th>Warmup</th>
+          <th onclick="sortTbl('tb-accounts',3,'n')">Health <span class="sort-icon"></span></th>
+          <th onclick="sortTbl('tb-accounts',4,'n')">Sent <span class="sort-icon"></span></th>
+          <th onclick="sortTbl('tb-accounts',5,'n')">Replies <span class="sort-icon"></span></th>
+          <th onclick="sortTbl('tb-accounts',6,'n')">Reply Rate <span class="sort-icon"></span></th>
+          <th>Bounces</th>
+          <th>Daily Limit</th>
+        </tr></thead>
+        <tbody id="tb-accounts"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- ══ TIMELINE ══ -->
+  <div class="page" id="pg-timeline">
+    <div id="tl-err"></div>
+    <div class="mg mg3" id="tl-summary" style="display:none">
+      <div class="mc blue"><div class="mc-glow"></div><div class="ml">Period Total Sent</div><div class="mv" id="tl-sent">—</div><div class="mc-row"><div class="md">Selected range</div></div></div>
+      <div class="mc green"><div class="mc-glow"></div><div class="ml">Period Replies</div><div class="mv" id="tl-rep">—</div><div class="mc-row"><div class="md">Human replies only</div></div></div>
+      <div class="mc purple"><div class="mc-glow"></div><div class="ml">Avg Reply Rate</div><div class="mv" id="tl-rr">—</div><div class="mc-row"><div class="md">Across all days</div></div></div>
+    </div>
+    <div class="cc" style="margin-bottom:12px" id="tl-chart-card" style="display:none">
+      <div class="ch"><div class="ch-l"><div class="ct">Daily Activity Chart</div><div class="ct-sub" id="tl-chart-sub"></div></div>
+        <div class="cleg">
+          <div class="cli"><div class="cli-dash" style="background:var(--accent)"></div>Sent</div>
+          <div class="cli"><div class="cli-dash" style="background:var(--green)"></div>Replies</div>
+        </div>
+      </div>
+      <canvas id="c-timeline" height="160"></canvas>
+    </div>
+    <div id="tl-content"></div>
+  </div>
+
+  <!-- ══ LEADERBOARD ══ -->
+  <div class="page" id="pg-leaderboard">
+    <div id="lb-err"></div>
+    <div class="lb-podium" id="lb-podium"></div>
+    <div class="cg cg-11">
+      <div class="tc" style="margin:0">
+        <div class="th2"><div class="tt">🏆 Top by Reply Rate</div></div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>#</th><th>Campaign</th><th>Reply Rate</th><th>Sent</th><th>Replies</th><th>Opps</th></tr></thead>
+          <tbody id="tb-lb-rr"></tbody>
+        </table></div>
+      </div>
+      <div class="tc" style="margin:0">
+        <div class="th2"><div class="tt">📧 Top by Volume</div></div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>#</th><th>Campaign</th><th>Sent</th><th>Reply Rate</th><th>Replies</th></tr></thead>
+          <tbody id="tb-lb-vol"></tbody>
+        </table></div>
+      </div>
+    </div>
+    <div class="sec-hd" style="margin-top:18px"><div class="sec-hd-title">Full Reply Rate Ranking</div></div>
+    <div class="cc"><div id="lb-cmp"></div></div>
+  </div>
+
+  <!-- ══ ALERTS ══ -->
+  <div class="page" id="pg-alerts">
+    <div id="al-err"></div>
+    <div class="mg mg3" id="al-cards">
+      <div class="mc"><div class="sk" style="height:88px"></div></div>
+      <div class="mc"><div class="sk" style="height:88px"></div></div>
+      <div class="mc"><div class="sk" style="height:88px"></div></div>
+    </div>
+    <div class="al-list" id="al-list"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  PERFORMANCE CACHE — in-memory, keyed by page+range
+// ══════════════════════════════════════════════════════
+const CACHE = new Map();
+const CACHE_TTL = 10 * 60 * 1000; // 10 minutes — accounts for 40+ domain load time
+
+// ── Concurrency-limited batch fetch (handles 40+ domains / 200+ accounts) ──
+// maxConcurrent: how many parallel requests at once (Netlify safe limit)
+async function batchFetch(items, batchSize, maxConcurrent, fetchFn) {
+  const results = [];
+  const batches = [];
+  for (let i = 0; i < items.length; i += batchSize) batches.push(items.slice(i, i + batchSize));
+
+  // Process in windows of maxConcurrent
+  for (let i = 0; i < batches.length; i += maxConcurrent) {
+    const window = batches.slice(i, i + maxConcurrent);
+    const windowResults = await Promise.allSettled(window.map(fetchFn));
+    windowResults.forEach(r => { if (r.status === 'fulfilled') results.push(r.value); });
+    // Small delay between windows to avoid rate limiting
+    if (i + maxConcurrent < batches.length) await new Promise(r => setTimeout(r, 150));
+  }
+  return results;
+}
+
+function cacheGet(key) {
+  const item = CACHE.get(key);
+  if (!item) return null;
+  if (Date.now() - item.ts > CACHE_TTL) { CACHE.delete(key); return null; }
+  return item.data;
+}
+function cacheSet(key, data) {
+  CACHE.set(key, { data, ts: Date.now() });
+}
+function cacheInvalidate() {
+  CACHE.clear();
+  toast('Cache cleared — fetching fresh data', 'info');
+}
+
+// ══════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════
+let currentDays = 14;
+let customStart = null, customEnd = null;
+let currentPage = 'overview';
+let sortStates = {};
+let lastExportData = {};
+
+// ══════════════════════════════════════════════════════
+//  TOAST SYSTEM
+// ══════════════════════════════════════════════════════
+function toast(msg, type = 'info', duration = 3500) {
+  const wrap = document.getElementById('toast-wrap');
+  const el   = document.createElement('div');
+  el.className = `toast ${type}`;
+  const icons = {
+    success: '✓',
+    error:   '✗',
+    info:    'ℹ',
+  };
+  el.innerHTML = `<span>${icons[type]||'ℹ'}</span><span>${msg}</span>`;
+  wrap.appendChild(el);
+  setTimeout(() => {
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 280);
+  }, duration);
+}
+
+// ══════════════════════════════════════════════════════
+//  DATE DROPDOWN
+// ══════════════════════════════════════════════════════
+function toggleDateMenu() {
+  const btn  = document.getElementById('date-btn');
+  const menu = document.getElementById('date-menu');
+  const opening = !menu.classList.contains('open');
+  menu.classList.toggle('open', opening);
+  btn.classList.toggle('open', opening);
+  if (opening) {
+    document.getElementById('ce').value = today();
+    document.getElementById('cs').value = daysAgo(currentDays);
+    setTimeout(() => document.addEventListener('click', closeDateOutside, { once: true, capture: true }), 10);
+  }
+}
+function closeDateOutside(e) {
+  if (!document.getElementById('date-wrap').contains(e.target)) closeDateMenu();
+}
+function closeDateMenu() {
+  document.getElementById('date-btn').classList.remove('open');
+  document.getElementById('date-menu').classList.remove('open');
+}
+function pickDays(d, el) {
+  currentDays = d; customStart = null; customEnd = null;
+  document.querySelectorAll('.dm-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  const LABELS = {7:'Last 7 days',14:'Last 14 days',30:'Last 30 days',60:'Last 60 days',90:'Last 90 days',180:'Last 6 months',365:'Last 12 months'};
+  document.getElementById('date-lbl').textContent = LABELS[d] || `Last ${d} days`;
+  closeDateMenu();
+  cacheInvalidate();
+  loadPage(currentPage);
+}
+function applyCustom() {
+  const s = document.getElementById('cs').value;
+  const e = document.getElementById('ce').value;
+  if (!s || !e || s > e) { toast('Select a valid date range', 'error'); return; }
+  customStart = s; customEnd = e;
+  currentDays = Math.ceil((new Date(e) - new Date(s)) / 86400000);
+  document.querySelectorAll('.dm-item').forEach(i => i.classList.remove('active'));
+  document.getElementById('date-lbl').textContent = s + ' → ' + e;
+  closeDateMenu();
+  cacheInvalidate();
+  loadPage(currentPage);
+}
+function getRange() {
+  if (customStart && customEnd) return { start: customStart, end: customEnd };
+  return { start: daysAgo(currentDays), end: today() };
+}
+
+// ══════════════════════════════════════════════════════
+//  FETCH + CACHE
+// ══════════════════════════════════════════════════════
+function apiUrl(path, params = {}) {
+  if (window.location.protocol === 'file:') throw new Error('Run: node server.js  →  http://localhost:3000');
+  const u = new URL('/api' + path, window.location.origin);
+  for (const [k,v] of Object.entries(params)) u.searchParams.set(k, v);
+  return u.toString();
+}
+
+async function apiFetch(path, params = {}) {
+  const res = await fetch(apiUrl(path, params));
+  if (!res.ok) {
+    const txt = await res.text().catch(() => '');
+    throw new Error(`${res.status} — ${(txt||res.statusText).slice(0,160)}`);
+  }
+  return res.json();
+}
+
+// Dedicated POST helper — sends JSON body, no query params
+async function apiPost(path, body = {}) {
+  const url = apiUrl(path, {});
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const txt = await res.text().catch(() => '');
+    throw new Error(`POST ${path} ${res.status} — ${(txt||res.statusText).slice(0,160)}`);
+  }
+  return res.json();
+}
+
+// Paginate with cursor
+async function apiAll(path, params = {}) {
+  const all = []; let sa = null;
+  while (true) {
+    const p = { ...params, limit: 100 };
+    if (sa) p.starting_after = sa;
+    const data = await apiFetch(path, p);
+    const items = Array.isArray(data) ? data : (data.items ?? data.list ?? []);
+    all.push(...items);
+    if (items.length < 100 || !data.next_starting_after) break;
+    sa = data.next_starting_after;
+  }
+  return all;
+}
+
+// Cached fetch with per-key TTL
+async function apiCached(cacheKey, fetcher) {
+  const hit = cacheGet(cacheKey);
+  if (hit) return hit;
+  const data = await fetcher();
+  cacheSet(cacheKey, data);
+  return data;
+}
+
+// ══════════════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════════════
+const fmt   = v => (+v||0).toLocaleString();
+const pct   = v => (+v||0).toFixed(2) + '%';
+const today = () => new Date().toISOString().slice(0,10);
+const daysAgo = d => new Date(Date.now() - d*86400000).toISOString().slice(0,10);
+const n     = (obj,...keys) => { for (const k of keys) if (obj&&obj[k]!=null) return +obj[k]||0; return 0; };
+const rc    = r => r>=3?'var(--green)':r>=1?'var(--amber)':'var(--red)';
+const bc    = r => r>=5?'var(--red)':r>=3?'var(--amber)':'var(--green)';
+const hc    = h => h>=80?'var(--green)':h>=60?'var(--amber)':h>0?'var(--red)':'var(--text3)';
+const dateLabel = s => {
+  if (!s) return ''; if (s===today()) return 'Today';
+  if (s===daysAgo(1)) return 'Yesterday'; return s;
+};
+function statusBadge(s) {
+  const m = {1:'active',2:'paused',3:'completed',active:'active',paused:'paused',completed:'completed'};
+  const st = m[s]||'draft';
+  return `<span class="badge ${st==='active'?'ba':st==='paused'?'bp':'bd'}">${st}</span>`;
+}
+
+// Animated counter
+function animateCount(el, target, isFloat = false) {
+  if (!el) return;
+  const start = 0, dur = 800;
+  const startTime = performance.now();
+  const tick = now => {
+    const p = Math.min((now - startTime) / dur, 1);
+    const ease = 1 - Math.pow(1-p, 3);
+    const val = start + (target - start) * ease;
+    el.textContent = isFloat ? val.toFixed(2) + '%' : Math.round(val).toLocaleString();
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+// ══════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════
+const TITLES = {
+  overview:'Overview', campaigns:'Campaign Analytics', domains:'Domain Analytics',
+  timeline:'Activity Timeline', leaderboard:'Performance Leaderboard', alerts:'Alerts & Health'
+};
+const DATE_PAGES = ['campaigns','domains','timeline','leaderboard','alerts'];
+
+function goPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
+  document.getElementById('pg-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+  document.getElementById('page-title').textContent = TITLES[id] || id;
+  document.getElementById('date-wrap').style.display = DATE_PAGES.includes(id) ? 'block' : 'none';
+  currentPage = id;
+  loadPage(id);
+}
+function loadPage(id) {
+  const map = {overview:loadOverview,campaigns:loadCampaigns,domains:loadDomains,timeline:loadTimeline,leaderboard:loadLeaderboard,alerts:loadAlerts};
+  map[id]?.();
+}
+function doRefresh() {
+  const btn = document.getElementById('refresh-btn');
+  btn.classList.add('spin');
+  cacheInvalidate();
+  setTimeout(() => btn.classList.remove('spin'), 1000);
+  loadPage(currentPage);
+}
+function syncState(state, txt, range = '') {
+  const dot = document.getElementById('sync-dot');
+  dot.className = 'sdot' + (state==='loading'?' loading':state==='err'?' err':'');
+  document.getElementById('sync-txt').textContent = txt;
+  document.getElementById('sync-range').textContent = range;
+}
+function showErr(id, msg) {
+  document.getElementById(id).innerHTML = `<div class="err-box">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    ${msg}
+  </div>`;
+  syncState('err', 'Error');
+  toast(msg, 'error', 5000);
+}
+function showLoading(id) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = `<div class="page-loading"><div class="spin-dots"><span></span><span></span><span></span></div>Loading…</div>`;
+}
+
+// ══════════════════════════════════════════════════════
+//  TABLE UTILITIES
+// ══════════════════════════════════════════════════════
+function sortTbl(tbodyId, colIdx, type = 'n') {
+  const tbody = document.getElementById(tbodyId);
+  if (!tbody) return;
+  const key = tbodyId + '_' + colIdx;
+  sortStates[key] = !sortStates[key];
+  const asc = sortStates[key];
+  // Update header icons
+  const table = tbody.closest('table');
+  table.querySelectorAll('th').forEach((th,i) => {
+    th.classList.remove('sorted-asc','sorted-desc');
+    if (i === colIdx) th.classList.add(asc ? 'sorted-asc' : 'sorted-desc');
+  });
+  const rows = [...tbody.querySelectorAll('tr:not([data-filtered])')];
+  rows.sort((a,b) => {
+    const at = a.cells[colIdx]?.textContent?.trim()||'';
+    const bt = b.cells[colIdx]?.textContent?.trim()||'';
+    if (type === 'n') {
+      const an = parseFloat(at.replace(/[^0-9.-]/g,'')), bn = parseFloat(bt.replace(/[^0-9.-]/g,''));
+      if (!isNaN(an) && !isNaN(bn)) return asc ? an-bn : bn-an;
+    }
+    return asc ? at.localeCompare(bt) : bt.localeCompare(at);
+  });
+  rows.forEach(r => tbody.appendChild(r));
+}
+
+function filterTable(tbodyId, query) {
+  const tbody = document.getElementById(tbodyId);
+  if (!tbody) return;
+  const q = query.toLowerCase().trim();
+  tbody.querySelectorAll('tr').forEach(row => {
+    const text = row.textContent.toLowerCase();
+    row.style.display = (!q || text.includes(q)) ? '' : 'none';
+  });
+}
+
+function exportTable(tbodyId, filename) {
+  const tbody = document.getElementById(tbodyId);
+  if (!tbody) return;
+  const table = tbody.closest('table');
+  const headers = [...table.querySelectorAll('th')].map(th => th.textContent.replace(/[↕↑↓]/g,'').trim());
+  const rows = [...tbody.querySelectorAll('tr')].filter(r=>r.style.display!=='none').map(row =>
+    [...row.cells].map(td => '"'+td.textContent.trim().replace(/"/g,'""')+'"').join(',')
+  );
+  const csv = [headers.join(','), ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${filename}-${today()}.csv`;
+  a.click();
+  toast(`Exported ${rows.length} rows as CSV`, 'success');
+}
+
+function exportCurrentCSV() {
+  const tblMap = {
+    overview:'tb-ov-camps', campaigns:'tb-camps', domains:'tb-domain-stats',
+    leaderboard:'tb-lb-rr', timeline:null, alerts:null
+  };
+  const tid = tblMap[currentPage];
+  if (tid) exportTable(tid, currentPage);
+  else toast('No table to export on this page', 'info');
+}
+
+// ══════════════════════════════════════════════════════
+//  CHART ENGINE
+// ══════════════════════════════════════════════════════
+const PALETTE = ['#4f6ef7','#16a34a','#d97706','#7c3aed','#0891b2','#ea580c','#dc2626','#0284c7'];
+const tip = document.getElementById('chart-tip');
+
+function getCtx(id) {
+  const el = document.getElementById(id);
+  if (!el) return null;
+  const w = el.parentElement.clientWidth - 36;
+  el.width = w; el.style.width = w + 'px';
+  return el.getContext('2d');
+}
+
+function drawGrid(c, W, H, p, maxVal, steps = 4, suffix = '', color = 'rgba(99,102,144,0.08)') {
+  const ch = H - p.t - p.b;
+  for (let i = 1; i <= steps; i++) {
+    const f = i/steps, y = p.t + ch*(1-f);
+    c.strokeStyle = color; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(p.l, y); c.lineTo(W-p.r, y); c.stroke();
+    c.fillStyle = '#4a5060'; c.font = '9px DM Mono,monospace'; c.textAlign = 'right';
+    const lbl = maxVal >= 2000 ? Math.round(maxVal*f/1000)+'k' : (maxVal*f).toFixed(maxVal < 5 ? 1 : 0) + suffix;
+    c.fillText(lbl, p.l - 5, y + 3);
+  }
+}
+
+function drawXLabels(c, H, labels, p, interval) {
+  const gap = (c.canvas.width - p.l - p.r) / labels.length;
+  c.fillStyle = '#4a5060'; c.font = '9px DM Mono,monospace'; c.textAlign = 'center';
+  const step = interval || Math.ceil(labels.length / 8);
+  labels.forEach((lbl, i) => {
+    if (i % step === 0) c.fillText(lbl.slice(5) || lbl, p.l + i*gap + gap/2, H - 4);
+  });
+}
+
+// Shared tooltip state
+let activeCanvas = null;
+function attachTooltip(canvas, data, getTooltipRows) {
+  canvas.onmousemove = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const p = canvas._chartPad;
+    if (!p) return;
+    const cw = canvas.width - p.l - p.r;
+    const idx = Math.min(Math.floor((mx - p.l) / (cw / data.length)), data.length - 1);
+    if (idx < 0) return;
+    const rows = getTooltipRows(data[idx], idx);
+    document.getElementById('tip-date').textContent = dateLabel(data[idx]?.date) || data[idx]?.date || '';
+    document.getElementById('tip-rows').innerHTML = rows.map(r => `
+      <div class="tip-row">
+        <div style="display:flex;align-items:center;gap:5px"><div class="tip-dot" style="background:${r.color}"></div><span class="tip-lbl">${r.label}</span></div>
+        <span class="tip-val">${r.value}</span>
+      </div>`).join('');
+    tip.style.left = (e.clientX + 14) + 'px';
+    tip.style.top  = (e.clientY - 20) + 'px';
+    tip.classList.add('show');
+    activeCanvas = canvas;
+  };
+  canvas.onmouseleave = () => { tip.classList.remove('show'); activeCanvas = null; };
+}
+
+function drawActivityChart(data, canvasId = 'c-activity') {
+  const c = getCtx(canvasId); if (!c || !data.length) return;
+  const W = c.canvas.width, H = c.canvas.height;
+  const p = {l:46,r:10,t:8,b:24}; c.canvas._chartPad = p;
+  c.clearRect(0,0,W,H);
+  const ch = H - p.t - p.b, gap = (W-p.l-p.r) / data.length;
+  const mx = Math.max(...data.map(d => n(d,'sent','contacted')), 1);
+  drawGrid(c,W,H,p,mx);
+  const bw = Math.max(3, Math.floor(gap * 0.55));
+
+  data.forEach((d, i) => {
+    const sent = n(d,'sent','contacted');
+    const x = p.l + i*gap + gap/2 - bw/2, bh = Math.max(1, sent/mx*ch);
+    const g = c.createLinearGradient(0, p.t+ch-bh, 0, p.t+ch);
+    g.addColorStop(0, 'rgba(79,110,247,0.85)'); g.addColorStop(1, 'rgba(79,110,247,0.2)');
+    c.fillStyle = g; c.beginPath(); c.roundRect(x, p.t+ch-bh, bw, bh, 2); c.fill();
+  });
+
+  // Opened dashed
+  const mxO = Math.max(...data.map(d => n(d,'opened','unique_opened')), 1);
+  c.strokeStyle = 'rgba(217,119,6,0.6)'; c.lineWidth = 1.5; c.setLineDash([3,3]); c.beginPath();
+  data.forEach((d,i)=>{ const x=p.l+i*gap+gap/2, y=p.t+ch-n(d,'opened','unique_opened')/mxO*ch*0.8; i?c.lineTo(x,y):c.moveTo(x,y); });
+  c.stroke(); c.setLineDash([]);
+
+  // Replies solid + dots
+  const mxR = Math.max(...data.map(d => n(d,'replies','unique_replies')), 1);
+  c.strokeStyle = '#2ecc8f'; c.lineWidth = 2; c.beginPath();
+  data.forEach((d,i)=>{ const x=p.l+i*gap+gap/2, y=p.t+ch-n(d,'replies','unique_replies')/mxR*ch*0.78; i?c.lineTo(x,y):c.moveTo(x,y); });
+  c.stroke();
+  data.forEach((d,i)=>{
+    const x=p.l+i*gap+gap/2, y=p.t+ch-n(d,'replies','unique_replies')/mxR*ch*0.78;
+    c.beginPath(); c.arc(x,y,2.5,0,Math.PI*2); c.fillStyle='#16a34a'; c.fill();
+  });
+
+  drawXLabels(c, H, data.map(d=>d.date||''), p);
+  attachTooltip(c.canvas, data, d => [
+    {color:'#5B7FFF',label:'Sent',    value:fmt(n(d,'sent','contacted'))},
+    {color:'#2ecc8f',label:'Replies', value:fmt(n(d,'replies','unique_replies'))},
+    {color:'#f0a030',label:'Opened',  value:fmt(n(d,'opened','unique_opened'))},
+  ]);
+}
+
+function drawRateChart(data, canvasId = 'c-rate') {
+  const c = getCtx(canvasId); if (!c || !data.length) return;
+  const W = c.canvas.width, H = c.canvas.height;
+  const p = {l:42,r:10,t:8,b:24}; c.canvas._chartPad = p;
+  c.clearRect(0,0,W,H);
+  const ch = H-p.t-p.b, gap = (W-p.l-p.r)/data.length;
+  const rates = data.map(d => { const s=n(d,'sent','contacted'); return s>0?n(d,'replies','unique_replies')/s*100:0; });
+  const mx = Math.max(...rates, 0.1);
+  drawGrid(c,W,H,p,mx,4,'%');
+
+  // Area fill
+  const g = c.createLinearGradient(0,p.t,0,p.t+ch);
+  g.addColorStop(0,'rgba(22,163,74,0.15)'); g.addColorStop(1,'rgba(22,163,74,0)');
+  c.beginPath();
+  rates.forEach((r,i)=>{ const x=p.l+i*gap+gap/2, y=p.t+ch-r/mx*ch; i?c.lineTo(x,y):c.moveTo(x,y); });
+  c.lineTo(p.l+(rates.length-1)*gap+gap/2,p.t+ch); c.lineTo(p.l+gap/2,p.t+ch);
+  c.closePath(); c.fillStyle = g; c.fill();
+
+  c.strokeStyle = '#16a34a'; c.lineWidth = 2.5; c.beginPath();
+  rates.forEach((r,i)=>{ const x=p.l+i*gap+gap/2, y=p.t+ch-r/mx*ch; i?c.lineTo(x,y):c.moveTo(x,y); });
+  c.stroke();
+
+  // Colored dots by performance
+  rates.forEach((r,i) => {
+    const x=p.l+i*gap+gap/2, y=p.t+ch-r/mx*ch;
+    c.beginPath(); c.arc(x,y,3,0,Math.PI*2);
+    c.fillStyle = r>=2?'#16a34a':r>=1?'#d97706':'#dc2626'; c.fill();
+  });
+
+  drawXLabels(c, H, data.map(d=>d.date||''), p);
+  attachTooltip(c.canvas, data, (d,i) => [
+    {color:'#2ecc8f', label:'Reply Rate', value: rates[i]?.toFixed(2)+'%'},
+    {color:'#5B7FFF', label:'Sent', value: fmt(n(d,'sent','contacted'))},
+  ]);
+}
+
+function drawBarH(data, canvasId, labelKey = 'name', valueKey = 'sent', colorFn = null) {
+  const c = getCtx(canvasId); if (!c || !data.length) return;
+  const W = c.canvas.width, H = c.canvas.height; c.clearRect(0,0,W,H);
+  const p = {l:160,r:60,t:8,b:8}, cw=W-p.l-p.r, ch=H-p.t-p.b;
+  const mx = Math.max(...data.map(d=>d[valueKey]||0), 1);
+  const bh = Math.max(8, Math.floor(ch/data.length*0.58)), gap = ch/data.length;
+  data.forEach((d,i) => {
+    const y = p.t+i*gap+gap/2-bh/2, bw = Math.max(3, (d[valueKey]||0)/mx*cw);
+    const col = colorFn ? colorFn(d) : PALETTE[i % PALETTE.length];
+    const g = c.createLinearGradient(p.l,0,p.l+bw,0);
+    g.addColorStop(0, col); g.addColorStop(1, col.replace(')',',0.5)').replace('var(--','rgba('));
+    c.fillStyle = g; c.beginPath(); c.roundRect(p.l,y,bw,bh,3); c.fill();
+    c.fillStyle = '#7e8494'; c.font = '10px DM Mono,monospace'; c.textAlign = 'right';
+    const lbl = (d[labelKey]||'').length>26 ? (d[labelKey]||'').slice(0,26)+'…' : (d[labelKey]||'');
+    c.fillText(lbl, p.l-6, y+bh/2+3);
+    c.fillStyle = '#4a5060'; c.font = '9px DM Mono,monospace'; c.textAlign = 'left';
+    c.fillText(valueKey==='rr'?(d[valueKey]||0).toFixed(2)+'%':fmt(d[valueKey]||0), p.l+bw+6, y+bh/2+3);
+  });
+}
+
+function drawBarV(data, canvasId, labelKey = 'name', valueKey = 'rr', colorFn = null, suffix = '%') {
+  const c = getCtx(canvasId); if (!c || !data.length) return;
+  const W = c.canvas.width, H = c.canvas.height; c.clearRect(0,0,W,H);
+  const p = {l:36,r:10,t:10,b:48}, ch=H-p.t-p.b, cw=W-p.l-p.r;
+  const mx = Math.max(...data.map(d=>d[valueKey]||0), 0.5)*1.2;
+  drawGrid(c,W,H,p,mx,4,suffix);
+  const bw = Math.floor(cw/data.length*0.65), gap = cw/data.length;
+  data.forEach((d,i) => {
+    const x = p.l+i*gap+gap/2-bw/2, val = d[valueKey]||0, bh = Math.max(2, val/mx*ch);
+    const col = colorFn ? colorFn(d) : PALETTE[i%PALETTE.length];
+    c.fillStyle = col; c.beginPath(); c.roundRect(x,p.t+ch-bh,bw,bh,3); c.fill();
+    if (bh > 16) {
+      c.fillStyle = 'rgba(255,255,255,0.85)'; c.font = 'bold 9px DM Mono,monospace'; c.textAlign = 'center';
+      c.fillText(suffix==='%'?val.toFixed(1)+'%':fmt(val), x+bw/2, p.t+ch-bh-5);
+    }
+    c.save(); c.translate(x+bw/2,H-5); c.rotate(-0.42);
+    c.fillStyle = '#4a5060'; c.font = '9px DM Mono,monospace'; c.textAlign = 'right';
+    c.fillText((d[labelKey]||'').slice(0,18),0,0); c.restore();
+  });
+  attachTooltip(c.canvas, data, d => [{color:colorFn?colorFn(d):'#5B7FFF', label:d[labelKey]||'', value:suffix==='%'?(d[valueKey]||0).toFixed(2)+'%':fmt(d[valueKey]||0)}]);
+}
+
+function drawMultiLine(domains, domDailyMap, startDate, canvasId = 'c-dom-trend') {
+  const c = getCtx(canvasId); if (!c) return;
+  const W = c.canvas.width, H = c.canvas.height; c.clearRect(0,0,W,H);
+  const p = {l:44,r:10,t:8,b:26}, ch = H-p.t-p.b;
+  const dates = [];
+  const d = new Date(startDate);
+  while (d <= new Date()) { dates.push(d.toISOString().slice(0,10)); d.setDate(d.getDate()+1); }
+  if (!dates.length) return;
+  const gap = (W-p.l-p.r) / dates.length;
+  const topDoms = domains.filter(d=>d.totalSent>0).slice(0,8); // top 8 by reply rate (sorted earlier)
+  if (!topDoms.length) {
+    c.fillStyle='#7480a0'; c.font='11px Syne,sans-serif'; c.textAlign='center';
+    c.fillText('No per-domain daily data available',W/2,H/2); return;
+  }
+
+  // Update legend
+  const legendEl = document.getElementById('dom-trend-legend');
+  if (legendEl) legendEl.innerHTML = topDoms.map((d,i)=>`
+    <div class="cli"><div class="cli-dash" style="background:${PALETTE[i%PALETTE.length]}"></div>${d.domain}</div>`).join('');
+
+  const allRates = topDoms.flatMap(dom => dates.map(date => {
+    const row = domDailyMap[date+'__'+dom.domain];
+    return row?.sent>0 ? row.replies/row.sent*100 : null;
+  })).filter(v=>v!=null);
+  const mx = Math.max(...allRates, 0.5)*1.15;
+  drawGrid(c,W,H,p,mx,4,'%');
+
+  topDoms.forEach((dom,di) => {
+    const col = PALETTE[di%PALETTE.length];
+    // Area
+    c.globalAlpha = 0.06; c.fillStyle = col;
+    let hasData = false;
+    c.beginPath();
+    dates.forEach((date,i) => {
+      const row = domDailyMap[date+'__'+dom.domain];
+      const rr = row?.sent>0 ? Math.min(row.replies/row.sent*100, mx*1.05) : null;
+      const x = p.l+i*gap+gap/2, y = rr!=null ? p.t+ch-rr/mx*ch : null;
+      if (rr!=null) { if (!hasData){c.moveTo(x,p.t+ch);c.lineTo(x,y);hasData=true;}else c.lineTo(x,y); }
+    });
+    if (hasData) { c.lineTo(p.l+(dates.length-1)*gap+gap/2,p.t+ch); c.closePath(); c.fill(); }
+    c.globalAlpha = 1;
+    // Line
+    c.strokeStyle = col; c.lineWidth = 2; let started = false; c.beginPath();
+    dates.forEach((date,i) => {
+      const row = domDailyMap[date+'__'+dom.domain];
+      const rr = row?.sent>0 ? Math.min(row.replies/row.sent*100,mx*1.05) : null;
+      const x = p.l+i*gap+gap/2;
+      if (rr==null){started=false;return;}
+      const y = p.t+ch-rr/mx*ch;
+      if (!started){c.moveTo(x,y);started=true;}else c.lineTo(x,y);
+    }); c.stroke();
+  });
+
+  drawXLabels(c, H, dates, p);
+  // Multi-line tooltip
+  c.canvas._chartPad = p;
+  c.canvas.onmousemove = (e) => {
+    const rect = c.canvas.getBoundingClientRect();
+    const mx2 = e.clientX - rect.left;
+    const idx = Math.min(Math.floor((mx2 - p.l) / gap), dates.length-1);
+    if (idx < 0) return;
+    const date = dates[idx];
+    document.getElementById('tip-date').textContent = dateLabel(date) || date;
+    document.getElementById('tip-rows').innerHTML = topDoms.map((dom,di) => {
+      const row = domDailyMap[date+'__'+dom.domain];
+      const rr = row?.sent>0 ? (row.replies/row.sent*100).toFixed(2)+'%' : '—';
+      return `<div class="tip-row"><div style="display:flex;align-items:center;gap:5px"><div class="tip-dot" style="background:${PALETTE[di%PALETTE.length]}"></div><span class="tip-lbl">${dom.domain}</span></div><span class="tip-val">${rr}</span></div>`;
+    }).join('');
+    tip.style.left = (e.clientX+14)+'px'; tip.style.top = (e.clientY-20)+'px';
+    tip.classList.add('show');
+  };
+  c.canvas.onmouseleave = () => tip.classList.remove('show');
+}
+
+// Comparison bar list
+function renderCmpList(containerId, data, valueKey = 'rr', labelKey = 'name', colorFn = null) {
+  const el = document.getElementById(containerId);
+  if (!el || !data.length) return;
+  const mx = Math.max(...data.map(d=>d[valueKey]||0), 0.1);
+  el.innerHTML = `<div class="cmp-list">` + data.map((d,i) => {
+    const val = d[valueKey]||0;
+    const col = colorFn ? colorFn(d) : (val>=3?'#16a34a':val>=1?'#4f6ef7':'#d97706');
+    const pctFill = (val/mx*100).toFixed(1);
+    const lbl = (d[labelKey]||'').length > 30 ? (d[labelKey]||'').slice(0,30)+'…' : d[labelKey]||'';
+    return `<div class="cmp-row">
+      <div class="cmp-rank">${i+1}</div>
+      <div class="cmp-label" title="${d[labelKey]||''}">${lbl}</div>
+      <div class="cmp-track"><div class="cmp-fill" style="width:${pctFill}%;background:${col}"></div></div>
+      <div class="cmp-pct" style="color:${col}">${val.toFixed(2)}%</div>
+      <div class="cmp-sent">${fmt(d.sent||0)}</div>
+    </div>`;
+  }).join('') + `</div>`;
+}
+
+// Mini sparkline
+function drawSparkline(canvas, data, color = '#5B7FFF') {
+  if (!canvas || !data.length) return;
+  const W = canvas.width||100, H = canvas.height||28;
+  const c = canvas.getContext('2d'); c.clearRect(0,0,W,H);
+  const mx = Math.max(...data, 0.1), mn = 0;
+  const gap = W/data.length;
+  const g = c.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,color.replace(')',',0.3)').includes('rgba')?color.replace(',0.3)',''):color+'4d');
+  g.addColorStop(1,'transparent');
+  c.beginPath();
+  data.forEach((v,i)=>{ const x=i*gap+gap/2, y=H-(v-mn)/(mx-mn)*H*0.9; i?c.lineTo(x,y):c.moveTo(x,y); });
+  c.lineTo((data.length-1)*gap+gap/2,H); c.lineTo(gap/2,H); c.closePath();
+  c.fillStyle=g; c.fill();
+  c.strokeStyle=color; c.lineWidth=1.5; c.beginPath();
+  data.forEach((v,i)=>{ const x=i*gap+gap/2, y=H-(v-mn)/(mx-mn)*H*0.9; i?c.lineTo(x,y):c.moveTo(x,y); });
+  c.stroke();
+}
+
+// ══════════════════════════════════════════════════════
+//  KPI CARD BUILDER
+// ══════════════════════════════════════════════════════
+function buildCard(type, label, value, sub, chip = null, sparkData = null) {
+  const sparkHtml = sparkData ? `<canvas class="mc-spark" width="100" height="28"></canvas>` : '';
+  const chipHtml = chip ? `<div class="chip ${chip.cls}">${chip.icon}${chip.text}</div>` : '';
+  return `<div class="mc ${type}">
+    <div class="mc-glow"></div>
+    <div class="ml">${label}</div>
+    <div class="mv" data-target="${value.raw}" data-float="${value.float||false}">${value.display}</div>
+    <div class="mc-row">
+      <div class="md">${sub}</div>
+      ${chipHtml}
+    </div>
+    ${sparkHtml}
+  </div>`;
+}
+
+function initCardAnimations(containerId, sparkDataMap = {}) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.querySelectorAll('.mv[data-target]').forEach(el => {
+    const target = parseFloat(el.getAttribute('data-target'));
+    const isFloat = el.getAttribute('data-float') === 'true';
+    if (!isNaN(target)) animateCount(el, target, isFloat);
+  });
+  // Sparklines
+  container.querySelectorAll('.mc-spark').forEach((canvas, i) => {
+    const data = sparkDataMap[i];
+    if (data) drawSparkline(canvas, data, PALETTE[i % PALETTE.length]);
+  });
+}
+
+
+// ══════════════════════════════════════════════════════
+//  NORMAL DISTRIBUTION CURVE
+// ══════════════════════════════════════════════════════
+function drawNormalDist(domains, meanRR, canvasId = 'c-dom-dist') {
+  const c = getCtx(canvasId);
+  if (!c || !domains.length) return;
+  const W = c.canvas.width, H = c.canvas.height;
+  const p = {l:56, r:20, t:20, b:50};
+  c.clearRect(0, 0, W, H);
+  const ch = H - p.t - p.b, cw = W - p.l - p.r;
+
+  const rates = domains.map(d => d.replyRate).filter(r => r >= 0);
+  if (rates.length < 2) {
+    c.fillStyle = '#4a5060'; c.font = '12px Syne,sans-serif'; c.textAlign = 'center';
+    c.fillText('Not enough data (need ≥2 domains with activity)', W/2, H/2); return;
+  }
+
+  // Stats
+  const mean = rates.reduce((s,v)=>s+v,0) / rates.length;
+  const variance = rates.reduce((s,v)=>s+(v-mean)**2,0) / rates.length;
+  const sigma = Math.sqrt(variance) || 0.01;
+  const minX = Math.max(0, mean - 4*sigma);
+  const maxX = mean + 4*sigma;
+
+  // Normal PDF
+  const pdf = x => Math.exp(-0.5*((x-mean)/sigma)**2) / (sigma * Math.sqrt(2*Math.PI));
+  const steps = 200;
+  const xs = Array.from({length:steps+1}, (_,i) => minX + (maxX-minX)*i/steps);
+  const ys = xs.map(pdf);
+  const maxY = Math.max(...ys);
+
+  // X axis range with slight padding
+  const xRange = maxX - minX;
+
+  // Grid lines
+  [0.25, 0.5, 0.75, 1.0].forEach(f => {
+    const y = p.t + ch*(1-f);
+    c.strokeStyle = 'rgba(99,102,144,0.08)'; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(p.l, y); c.lineTo(W-p.r, y); c.stroke();
+  });
+
+  // Helper: x-value → canvas x coord
+  const toX = v => p.l + (v - minX)/xRange * cw;
+  const toY = y => p.t + ch*(1 - y/maxY);
+
+  // ── Fill zones: ±1σ (green), ±2σ (amber), ±3σ (red/faint) ──
+  const zones = [
+    {lo: mean - 3*sigma, hi: mean + 3*sigma, col: 'rgba(220,38,38,0.04)'},
+    {lo: mean - 2*sigma, hi: mean + 2*sigma, col: 'rgba(217,119,6,0.06)'},
+    {lo: mean - sigma,   hi: mean + sigma,   col: 'rgba(22,163,74,0.08)'},
+  ];
+  zones.forEach(({lo,hi,col}) => {
+    c.fillStyle = col;
+    c.beginPath();
+    c.moveTo(toX(Math.max(lo,minX)), p.t+ch);
+    const zxs = xs.filter(x => x >= lo && x <= hi);
+    zxs.forEach((x,i) => { const cx=toX(x), cy=toY(pdf(x)); i===0?c.lineTo(cx,cy):c.lineTo(cx,cy); });
+    c.lineTo(toX(Math.min(hi,maxX)), p.t+ch);
+    c.closePath(); c.fill();
+  });
+
+  // ── Draw smooth normal curve ──
+  const grad = c.createLinearGradient(0, p.t, 0, p.t+ch);
+  grad.addColorStop(0, 'rgba(79,110,247,0.6)');
+  grad.addColorStop(1, 'rgba(79,110,247,0.05)');
+
+  // Area under curve
+  c.beginPath();
+  xs.forEach((x,i) => { const cx=toX(x),cy=toY(pdf(x)); i===0?c.moveTo(cx,cy):c.lineTo(cx,cy); });
+  c.lineTo(toX(xs[xs.length-1]), p.t+ch); c.lineTo(toX(xs[0]), p.t+ch);
+  c.closePath(); c.fillStyle = grad; c.fill();
+
+  // Curve line
+  c.strokeStyle = '#4f6ef7'; c.lineWidth = 2.5; c.beginPath();
+  xs.forEach((x,i) => { const cx=toX(x),cy=toY(pdf(x)); i===0?c.moveTo(cx,cy):c.lineTo(cx,cy); });
+  c.stroke();
+
+  // ── Dashed vertical lines ──
+  const vlines = [
+    {x: mean,        col: '#16a34a', lbl: 'Mean', dash: false},
+    {x: mean-sigma,  col: '#d97706', lbl: '-1σ',  dash: true},
+    {x: mean+sigma,  col: '#d97706', lbl: '+1σ',  dash: true},
+    {x: mean-2*sigma,col: 'rgba(220,38,38,0.7)', lbl:'-2σ', dash:true},
+    {x: mean+2*sigma,col: 'rgba(220,38,38,0.7)', lbl:'+2σ', dash:true},
+  ];
+  vlines.forEach(({x, col, lbl, dash}) => {
+    if (x < minX || x > maxX) return;
+    const cx = toX(x);
+    c.strokeStyle = col; c.lineWidth = 1.5;
+    if (dash) c.setLineDash([4,4]); else c.setLineDash([]);
+    c.beginPath(); c.moveTo(cx, p.t); c.lineTo(cx, p.t+ch); c.stroke();
+    c.setLineDash([]);
+    c.fillStyle = col; c.font = 'bold 9px DM Mono,monospace'; c.textAlign = 'center';
+    c.fillText(lbl, cx, p.t - 4);
+    if (lbl === 'Mean' || lbl === '+1σ' || lbl === '+2σ') {
+      c.font = '9px DM Mono,monospace';
+      c.fillText(x.toFixed(2)+'%', cx, p.t + ch + 14);
+    }
+  });
+
+  // ── Scatter dots: each domain as a point on x-axis ──
+  domains.forEach(d => {
+    const x = d.replyRate;
+    if (x < minX || x > maxX) return;
+    const cx = toX(x);
+    // Jitter vertically slightly so overlapping dots are visible
+    const jitter = (Math.abs(d.domain.charCodeAt(0) + d.domain.charCodeAt(1)*7) % 14) - 7;
+    const cy = p.t + ch + 24 + jitter*0.3;
+    const col = x>=3?'#16a34a':x>=1?'#4f6ef7':'#d97706';
+    c.beginPath(); c.arc(cx, p.t+ch+5, 4, 0, Math.PI*2);
+    c.fillStyle = col; c.fill();
+    c.strokeStyle = 'rgba(0,0,0,0.4)'; c.lineWidth=0.5; c.stroke();
+  });
+
+  // ── X axis labels ──
+  const tickVals = [minX, mean-2*sigma, mean-sigma, mean, mean+sigma, mean+2*sigma, maxX];
+  c.fillStyle = '#4a5060'; c.font = '9px DM Mono,monospace'; c.textAlign = 'center';
+  tickVals.forEach(v => {
+    if (v < minX-0.01 || v > maxX+0.01) return;
+    const cx = toX(v);
+    c.fillText(v.toFixed(2)+'%', cx, H - 4);
+    c.strokeStyle = 'rgba(99,102,144,0.1)'; c.lineWidth=1;
+    c.beginPath(); c.moveTo(cx, p.t+ch); c.lineTo(cx, p.t+ch+3); c.stroke();
+  });
+
+  // ── Y axis label ──
+  c.save(); c.translate(12, p.t+ch/2); c.rotate(-Math.PI/2);
+  c.fillStyle='#7480a0'; c.font='9px DM Mono,monospace'; c.textAlign='center';
+  c.fillText('Probability Density', 0, 0); c.restore();
+
+  // ── Stats box ──
+  const statsX = W - p.r - 140, statsY = p.t + 8;
+  c.fillStyle = 'rgba(255,255,255,0.95)';
+  c.beginPath(); c.roundRect(statsX, statsY, 132, 76, 6); c.fill();
+  c.strokeStyle = 'rgba(99,102,144,0.2)'; c.lineWidth=1;
+  c.beginPath(); c.roundRect(statsX, statsY, 132, 76, 6); c.stroke();
+
+  const statLines = [
+    {label:'Mean (μ)',   val: mean.toFixed(2)+'%',  col:'#16a34a'},
+    {label:'Std Dev (σ)',val: sigma.toFixed(2)+'%', col:'#d97706'},
+    {label:'Min',        val: Math.min(...rates).toFixed(2)+'%', col:'#4f6ef7'},
+    {label:'Max',        val: Math.max(...rates).toFixed(2)+'%', col:'#7c3aed'},
+    {label:'Domains (n)',val: ''+rates.length,       col:'#6b7280'},
+  ];
+  statLines.forEach(({label,val,col},i) => {
+    c.fillStyle='#7480a0'; c.font='9px DM Mono,monospace'; c.textAlign='left';
+    c.fillText(label, statsX+10, statsY+14+i*13);
+    c.fillStyle=col; c.font='bold 9px DM Mono,monospace'; c.textAlign='right';
+    c.fillText(val, statsX+122, statsY+14+i*13);
+  });
+
+  // Tooltip on hover
+  c.canvas._chartPad = p;
+  c.canvas._distData = {domains, mean, sigma, minX, maxX, xRange, cw};
+  c.canvas.onmousemove = (e) => {
+    const rect = c.canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const xVal = minX + (mx - p.l)/cw * xRange;
+    // Find nearest domain
+    const nearest = domains.reduce((best,d) => {
+      const dx = Math.abs(d.replyRate - xVal);
+      return dx < (best?Math.abs(best.replyRate-xVal):Infinity) ? d : best;
+    }, null);
+    if (!nearest) return;
+    document.getElementById('tip-date').textContent = nearest.domain;
+    document.getElementById('tip-rows').innerHTML = [
+      {color:'#5B7FFF',label:'Reply Rate', value:nearest.replyRate.toFixed(2)+'%'},
+      {color:'#2ecc8f',label:'Sent',       value:fmt(nearest.totalSent)},
+      {color:'#9d7ffa',label:'Replies',    value:fmt(nearest.totalReplies)},
+      {color:'#f0a030',label:'Health',     value:nearest.avgHealth||'—'},
+      {color:'#7e8494',label:'vs Mean',    value:(nearest.replyRate-mean>=0?'+':'')+((nearest.replyRate-mean)/sigma).toFixed(1)+'σ'},
+    ].map(r=>`<div class="tip-row"><div style="display:flex;align-items:center;gap:5px"><div class="tip-dot" style="background:${r.color}"></div><span class="tip-lbl">${r.label}</span></div><span class="tip-val">${r.value}</span></div>`).join('');
+    tip.style.left=(e.clientX+14)+'px'; tip.style.top=(e.clientY-20)+'px';
+    tip.classList.add('show');
+  };
+  c.canvas.onmouseleave = () => tip.classList.remove('show');
+}
+
+// ══════════════════════════════════════════════════════
+//  OVERVIEW
+// ══════════════════════════════════════════════════════
+async function loadOverview() {
+  syncState('loading','Loading…');
+  document.getElementById('ov-err').innerHTML = '';
+  const { start, end } = getRange();
+  const ckey = `overview:${start}:${end}`;
+
+  try {
+    const cached = cacheGet(ckey);
+    let camps, accounts, aList, dList;
+
+    if (cached) {
+      ({camps, accounts, aList, dList} = cached);
+    } else {
+      const [c1, c2, c3, c4] = await Promise.all([
+        apiAll('/campaigns'),
+        apiAll('/accounts'),
+        apiFetch('/campaigns/analytics', { start_date:start, end_date:end, exclude_total_leads_count:true }),
+        apiFetch('/campaigns/analytics/daily', { start_date:start, end_date:end }),
+      ]);
+      camps = c1; accounts = c2;
+      aList = Array.isArray(c3)?c3:[];
+      dList = Array.isArray(c4)?c4:[];
+      cacheSet(ckey, {camps,accounts,aList,dList});
+    }
+
+    const T = aList.reduce((a,x)=>({
+      sent:    a.sent    + n(x,'contacted','sent'),
+      replies: a.replies + n(x,'replies','unique_replies'),
+      opens:   a.opens   + n(x,'opened','unique_opened'),
+      opps:    a.opps    + n(x,'opportunities'),
+    }), {sent:0,replies:0,opens:0,opps:0});
+
+    const rr  = T.sent>0?(T.replies/T.sent*100).toFixed(2):'0.00';
+    const orr = T.sent>0?(T.opens/T.sent*100).toFixed(2):'0.00';
+    const posRate = T.replies>0?(T.opps/T.replies*100).toFixed(1):'0.0';
+    const activeCnt = camps.filter(c=>c.status===1||c.status==='active').length;
+    const domains = [...new Set(accounts.map(a=>a.email?.split('@')[1]).filter(Boolean))];
+
+    // Build spark data from daily trend
+    const spark_sent    = dList.map(d=>n(d,'sent','contacted'));
+    const spark_replies = dList.map(d=>n(d,'replies','unique_replies'));
+    const spark_rr      = dList.map(d=>{ const s=n(d,'sent','contacted'); return s>0?n(d,'replies','unique_replies')/s*100:0; });
+
+    document.getElementById('ov-chart-period').textContent = start + ' → ' + end;
+
+    document.getElementById('ov-cards').innerHTML =
+      buildCard('blue',   'Emails Sent',       {display:fmt(T.sent),     raw:T.sent,    float:false}, start+' → '+end, T.sent>0?{cls:'up',icon:'↑ ',text:'Active'}:null, spark_sent) +
+      buildCard('green',  'Total Replies',      {display:fmt(T.replies),  raw:T.replies, float:false}, `Reply rate: ${pct(rr)}`, {cls:+rr>=2?'up':+rr>=1?'flat':'dn', icon:+rr>=2?'↑ ':+rr>=1?'→ ':'↓ ', text:+rr>=2?'Healthy':+rr>=1?'OK':'Low'}, spark_replies) +
+      buildCard('amber',  'Emails Opened',      {display:fmt(T.opens),    raw:T.opens,   float:false}, `Open rate: ${pct(orr)}`, null, null) +
+      buildCard('coral',  'Opportunities',      {display:fmt(T.opps),     raw:T.opps,    float:false}, `${posRate}% of replies`, T.opps>0?{cls:'up',icon:'★ ',text:posRate+'%'}:null, null) +
+      buildCard('purple', 'Reply Rate',         {display:pct(rr),         raw:+rr,       float:true},  'replies / sent',         {cls:+rr>=2?'up':+rr>=1?'flat':'dn', icon:'', text:+rr>=2?'Above avg':'Below avg'}, spark_rr) +
+      buildCard('blue',   'Active Campaigns',   {display:''+activeCnt,    raw:activeCnt, float:false}, `${camps.length} total`, null, null) +
+      buildCard('teal',   'Active Domains',     {display:''+domains.length,raw:domains.length,float:false}, `${accounts.length} accounts`, null, null) +
+      buildCard('cyan',   'Open Rate',          {display:pct(orr),        raw:+orr,      float:true},  'opened / sent', {cls:+orr>=30?'up':'flat', icon:'', text:+orr>=30?'Strong':'Avg'}, null);
+
+    setTimeout(() => initCardAnimations('ov-cards', {0:spark_sent,1:spark_replies,4:spark_rr}), 50);
+
+    // Build campData
+    const campMap = {}; aList.forEach(a=>campMap[a.campaign_id||a.id]=a);
+    const campData = camps.map(c=>{
+      const a=campMap[c.id]||{};
+      const sent=n(a,'contacted','sent'), rep=n(a,'replies','unique_replies');
+      const op=n(a,'opened','unique_opened'), opps=n(a,'opportunities');
+      return {id:c.id,name:c.name,status:c.status,sent,rep,op,opps,
+        rr:sent>0?+(rep/sent*100).toFixed(2):0, orr:sent>0?+(op/sent*100).toFixed(2):0};
+    }).sort((a,b)=>b.sent-a.sent);
+
+    document.getElementById('ov-camp-count').textContent = `· ${campData.length} campaigns`;
+
+    document.getElementById('tb-ov-camps').innerHTML = campData.map(c=>`<tr>
+      <td class="tdp">${c.name}</td>
+      <td>${statusBadge(c.status)}</td>
+      <td>${fmt(c.sent)}</td>
+      <td>${fmt(c.op)}</td>
+      <td>${fmt(c.rep)}</td>
+      <td style="color:var(--purple);font-weight:700">${fmt(c.opps)}</td>
+      <td>
+        <div class="ibar-wrap">
+          <span style="color:${rc(c.rr)};font-family:var(--mono);font-weight:700;min-width:46px">${pct(c.rr)}</span>
+          <div class="ibar"><div class="ibar-fill" style="width:${Math.min(c.rr/5*100,100)}%;background:${rc(c.rr)}"></div></div>
+        </div>
+      </td>
+      <td style="font-family:var(--mono);color:#374060;font-weight:600">${pct(c.orr)}</td>
+      <td>
+        <div class="ibar"><div class="ibar-fill" style="width:${Math.min(c.rr/5*100,100)}%;background:${rc(c.rr)}"></div></div>
+      </td>
+    </tr>`).join('') || `<tr><td colspan="9" class="empty-box">No campaign data for this period</td></tr>`;
+
+    renderCmpList('ov-cmp', campData.filter(c=>c.sent>0).slice(0,12));
+
+    setTimeout(() => { drawActivityChart(dList); drawRateChart(dList); }, 60);
+    syncState('ok', 'Synced '+new Date().toLocaleTimeString(), start+' → '+end);
+    toast('Overview loaded', 'success', 2000);
+  } catch(e) { showErr('ov-err', e.message); }
+}
+
+// ══════════════════════════════════════════════════════
+//  CAMPAIGNS
+// ══════════════════════════════════════════════════════
+async function loadCampaigns() {
+  syncState('loading','Loading campaigns…');
+  document.getElementById('camp-err').innerHTML = '';
+  const { start, end } = getRange();
+  const ckey = `campaigns:${start}:${end}`;
+
+  document.getElementById('camp-daily-sub').textContent = start + ' → ' + end;
+  try {
+    const cached = cacheGet(ckey);
+    let camps, aList, dList;
+    if (cached) {
+      ({camps,aList,dList} = cached);
+    } else {
+      const [c1,c2,c3] = await Promise.all([
+        apiAll('/campaigns'),
+        apiFetch('/campaigns/analytics', {start_date:start,end_date:end,exclude_total_leads_count:true}),
+        apiFetch('/campaigns/analytics/daily', {start_date:start,end_date:end}),
+      ]);
+      camps=c1; aList=Array.isArray(c2)?c2:[]; dList=Array.isArray(c3)?c3:[];
+      cacheSet(ckey,{camps,aList,dList});
+    }
+
+    const campMap={}; aList.forEach(a=>campMap[a.campaign_id||a.id]=a);
+    const campData = camps.map(c=>{
+      const a=campMap[c.id]||{};
+      const sent=n(a,'contacted','sent'), rep=n(a,'replies','unique_replies');
+      const op=n(a,'opened','unique_opened'), opps=n(a,'opportunities');
+      return {id:c.id,name:c.name,status:c.status,sent,rep,op,opps,
+        rr:sent>0?+(rep/sent*100).toFixed(2):0, orr:sent>0?+(op/sent*100).toFixed(2):0};
+    }).sort((a,b)=>b.sent-a.sent);
+
+    const active=campData.filter(c=>c.status===1||c.status==='active').length;
+    const bestRR=campData.length?Math.max(...campData.map(c=>c.rr)):0;
+    const bestCamp=campData.find(c=>c.rr===bestRR);
+    const totalSent=campData.reduce((s,c)=>s+c.sent,0);
+    const totalRep=campData.reduce((s,c)=>s+c.rep,0);
+    const avgRR=totalSent>0?(totalRep/totalSent*100).toFixed(2):'0.00';
+
+    document.getElementById('camp-cards').innerHTML =
+      buildCard('blue',  'Total Campaigns', {display:''+campData.length,raw:campData.length,float:false}, `${active} active · ${campData.length-active} inactive`) +
+      buildCard('green', 'Best Reply Rate',  {display:pct(bestRR),raw:bestRR,float:true}, bestCamp?.name?.slice(0,24)||'—', {cls:'up',icon:'🏆 ',text:'Leader'}) +
+      buildCard('purple','Avg Reply Rate',   {display:pct(avgRR), raw:+avgRR,float:true}, 'Combined average', {cls:+avgRR>=2?'up':+avgRR>=1?'flat':'dn',icon:'',text:+avgRR>=2?'Above 2%':'Below 2%'}) +
+      buildCard('amber', 'Total Emails Sent',{display:fmt(totalSent),raw:totalSent,float:false}, `${fmt(totalRep)} replies received`);
+
+    setTimeout(() => initCardAnimations('camp-cards'), 50);
+
+    document.getElementById('camp-count').textContent = `· ${campData.length}`;
+    document.getElementById('tb-camps').innerHTML = campData.map(c=>`<tr>
+      <td class="tdp">${c.name}</td>
+      <td>${statusBadge(c.status)}</td>
+      <td>${fmt(c.sent)}</td>
+      <td>${fmt(c.op)}</td>
+      <td>${fmt(c.rep)}</td>
+      <td style="color:var(--purple);font-weight:700">${fmt(c.opps)}</td>
+      <td>
+        <div class="ibar-wrap">
+          <span style="color:${rc(c.rr)};font-family:var(--mono);font-weight:700;min-width:46px">${pct(c.rr)}</span>
+          <div class="ibar"><div class="ibar-fill" style="width:${Math.min(c.rr/5*100,100)}%;background:${rc(c.rr)}"></div></div>
+        </div>
+      </td>
+      <td style="font-family:var(--mono);color:#374060;font-weight:600">${pct(c.orr)}</td>
+    </tr>`).join('') || `<tr><td colspan="8" class="empty-box">No data for this period</td></tr>`;
+
+    setTimeout(() => {
+      drawActivityChart(dList, 'c-camp-daily');
+      drawBarH(campData.filter(c=>c.sent>0).slice(0,10), 'c-cvol', 'name', 'sent');
+      drawBarV(campData.filter(c=>c.sent>0).slice(0,8), 'c-crr', 'name', 'rr', d=>d.rr>=3?'rgba(22,163,74,0.85)':d.rr>=1?'rgba(79,110,247,0.85)':'rgba(217,119,6,0.85)');
+    }, 60);
+
+    syncState('ok','Synced '+new Date().toLocaleTimeString(), start+' → '+end);
+  } catch(e) { showErr('camp-err', e.message); }
+}
+
+// ══════════════════════════════════════════════════════
+//  DOMAINS
+// ══════════════════════════════════════════════════════
+async function loadDomains() {
+  syncState('loading','Fetching accounts…');
+  document.getElementById('dom-err').innerHTML = '';
+  const { start, end } = getRange();
+  const ckey = `domains:${start}:${end}`;
+
+  document.getElementById('dom-period').textContent = start + ' → ' + end;
+  showLoading('dom-summary-cards');
+  // Show progress for large account sets
+  document.getElementById('dom-err').innerHTML = '';
+
+  try {
+    const cached = cacheGet(ckey);
+    let domains, allAccounts, acctAnalytics, domDailyMap;
+
+    if (cached) {
+      ({domains, allAccounts, acctAnalytics, domDailyMap} = cached);
+    } else {
+      const accounts = await apiAll('/accounts');
+      const emails = accounts.map(a=>a.email).filter(Boolean);
+
+      // Debug: log first account to browser console so we can see real field names
+      if (accounts.length > 0) {
+        const sample = accounts[0];
+        console.log('[OutboundIQ] Sample account fields:', {
+          email: sample.email,
+          warmup_status: sample.warmup_status,
+          stat_warmup_score: sample.stat_warmup_score,
+          health_score: sample.health_score,
+          warmup: sample.warmup,
+          status: sample.status,
+          all_keys: Object.keys(sample)
+        });
+      }
+
+      // Fetch real health scores from warmup-analytics (POST endpoint)
+      // Returns: { aggregate_data: { "email": { health_score: 87, health_score_label: "87%", ... } } }
+      let warmupHealthMap = {};
+      try {
+        const waBatches = [];
+        for (let i=0; i<emails.length; i+=50) waBatches.push(emails.slice(i,i+50));
+        const waResults = await Promise.allSettled(waBatches.map(batch =>
+          apiPost('/accounts/warmup-analytics', { emails: batch })
+        ));
+        waResults.forEach(r => {
+          if (r.status==='fulfilled' && r.value?.aggregate_data) {
+            Object.entries(r.value.aggregate_data).forEach(([email, data]) => {
+              warmupHealthMap[email] = data.health_score || 0;
+            });
+          }
+        });
+      } catch(e) { console.warn('warmup-analytics fetch failed:', e.message); }
+
+      // Merge health scores into accounts — warmup-analytics > stat_warmup_score
+      accounts.forEach(a => {
+        if (warmupHealthMap[a.email]) a._health = warmupHealthMap[a.email];
+        else a._health = a.stat_warmup_score || a.warmup?.health_score || 0;
+      });
+      syncState('loading', `Loading analytics for ${emails.length} accounts across ${[...new Set(accounts.map(a=>a.email?.split('@')[1]).filter(Boolean))].length} domains…`);
+      acctAnalytics = [];
+      // Fetch in batches of 20 with parallel execution
+      // batch=20 emails, max 3 concurrent requests → safe for 200+ accounts
+      const acctResults = await batchFetch(
+        emails, 20, 3,
+        batch => apiFetch('/accounts/analytics/daily', { emails:batch.join(','), start_date:start, end_date:end })
+      );
+      acctResults.forEach(r => { if (Array.isArray(r)) acctAnalytics.push(...r); });
+
+      // Aggregate per account
+      const acctMap = {};
+      acctAnalytics.forEach(row=>{
+        const email=row.email_account;
+        if (!acctMap[email]) acctMap[email]={sent:0,replies:0,bounced:0,opened:0};
+        acctMap[email].sent    += n(row,'sent');
+        acctMap[email].replies += n(row,'replies','unique_replies');
+        acctMap[email].bounced += n(row,'bounced','bounces');
+        acctMap[email].opened  += n(row,'opened','unique_opened');
+      });
+
+      // Group by domain
+      const domMap = {};
+      accounts.forEach(a=>{
+        const domain=a.email?.split('@')[1]||'unknown';
+        // v2: health score is stat_warmup_score on the account object
+        // warmup_status: 1=active, 0=off/disabled
+        const health = a._health || a.stat_warmup_score || a.warmup?.health_score || 0;
+        if (!domMap[domain]) domMap[domain]={domain,accounts:[],totalSent:0,totalReplies:0,totalBounces:0,totalOpened:0,healthScores:[]};
+        const s=acctMap[a.email]||{};
+        domMap[domain].accounts.push({...a,health,...s});
+        domMap[domain].totalSent    += s.sent||0;
+        domMap[domain].totalReplies += s.replies||0;
+        domMap[domain].totalBounces += s.bounced||0;
+        domMap[domain].totalOpened  += s.opened||0;
+        if (health>0) domMap[domain].healthScores.push(health);
+      });
+
+      domains = Object.values(domMap).map(d=>{
+        d.replyRate  = d.totalSent>0?+(d.totalReplies/d.totalSent*100).toFixed(2):0;
+        d.bounceRate = d.totalSent>0?+(d.totalBounces/d.totalSent*100).toFixed(2):0;
+        d.openRate   = d.totalSent>0?+(d.totalOpened/d.totalSent*100).toFixed(2):0;
+        d.avgHealth  = d.healthScores.length?+(d.healthScores.reduce((s,v)=>s+v,0)/d.healthScores.length).toFixed(1):0;
+        d.warmCount  = d.accounts.filter(a=>
+          a.warmup_status===1 || a.warmup_status===true || a.warmup_status==='active' ||
+          a.warmup_enabled===true || a.warmup?.status==='active'
+        ).length;
+        return d;
+      }).sort((a,b)=>b.replyRate-a.replyRate);
+
+      allAccounts = domains.flatMap(d=>d.accounts.map(a=>({...a,_domain:d.domain})));
+
+      // Domain daily map
+      domDailyMap = {};
+      acctAnalytics.forEach(row=>{
+        const domain=row.email_account?.split('@')[1]||'unknown', date=row.date?.slice(0,10);
+        if (!date) return;
+        const key=date+'__'+domain;
+        if (!domDailyMap[key]) domDailyMap[key]={date,domain,sent:0,replies:0};
+        domDailyMap[key].sent    += n(row,'sent');
+        domDailyMap[key].replies += n(row,'replies','unique_replies');
+      });
+
+      cacheSet(ckey, {domains, allAccounts, acctAnalytics, domDailyMap});
+    }
+
+    const warming = allAccounts.filter(a=>
+      a.warmup_status===1 || a.warmup_status===true || a.warmup_status==='active' ||
+      a.warmup_enabled===true || a.warmup?.status==='active'
+    ).length;
+    const healthAlerts=allAccounts.filter(a=>{const h=a.health||0;return h>0&&h<60;}).length;
+    const bestDomRR=domains.length?Math.max(...domains.map(d=>d.replyRate)):0;
+    const bestDom=domains.find(d=>d.replyRate===bestDomRR);
+
+    // Avg reply rate across all domains (weighted by sent volume)
+    const totalSentAll   = domains.reduce((s,d)=>s+d.totalSent,0);
+    const totalRepAll    = domains.reduce((s,d)=>s+d.totalReplies,0);
+    const avgRRAll       = totalSentAll>0?+(totalRepAll/totalSentAll*100).toFixed(2):0;
+    const activeDomains  = domains.filter(d=>d.totalSent>0).length;
+    const domRRs         = domains.filter(d=>d.totalSent>=10).map(d=>d.replyRate);
+    const medianRR       = domRRs.length ? [...domRRs].sort((a,b)=>a-b)[Math.floor(domRRs.length/2)] : 0;
+
+    document.getElementById('dom-cards').className = 'mg';
+    document.getElementById('dom-cards').style.gridTemplateColumns = 'repeat(5,1fr)';
+    document.getElementById('dom-cards').innerHTML =
+      buildCard('blue',  'Total Domains',         {display:''+domains.length,   raw:domains.length, float:false}, `${activeDomains} with activity`) +
+      buildCard('green', 'Best Reply Rate',        {display:pct(bestDomRR),      raw:bestDomRR,     float:true},  bestDom?.domain||'—', bestDomRR>0?{cls:'up',icon:'↑ ',text:'Leader'}:null) +
+      buildCard('purple','Avg Reply Rate',         {display:pct(avgRRAll),       raw:avgRRAll,      float:true},  `Median: ${medianRR.toFixed(2)}%`, {cls:avgRRAll>=2?'up':avgRRAll>=1?'flat':'dn',icon:'',text:avgRRAll>=2?'Healthy':'Needs work'}) +
+      buildCard('amber', 'Warmup Active',          {display:''+warming,          raw:warming,       float:false}, `of ${allAccounts.length} accounts`, warming>0?{cls:'up',icon:'↑ ',text:'Warming'}:{cls:'flat',icon:'',text:'All off'}) +
+      buildCard('red',   'Health Alerts',          {display:''+healthAlerts,     raw:healthAlerts,  float:false}, 'accounts below 60', healthAlerts>0?{cls:'dn',icon:'⚠ ',text:'Action needed'}:{cls:'up',icon:'✓ ',text:'All clear'});
+
+    setTimeout(() => initCardAnimations('dom-cards'), 50);
+
+    // Domain summary mini-cards
+    document.getElementById('dom-summary-cards').innerHTML = domains.filter(d=>d.totalSent>=0).map((d,i)=>`
+      <div class="dom-card">
+        <div class="dom-domain">${d.domain}</div>
+        <div class="dom-stats">
+          <div><div class="dom-stat-val" style="color:${rc(d.replyRate)}">${d.replyRate.toFixed(2)}%</div><div class="dom-stat-lbl">Reply Rate</div></div>
+          <div><div class="dom-stat-val">${fmt(d.totalSent)}</div><div class="dom-stat-lbl">Sent</div></div>
+          <div><div class="dom-stat-val">${fmt(d.totalReplies)}</div><div class="dom-stat-lbl">Replies</div></div>
+          <div><div class="dom-stat-val">${d.accounts.length}</div><div class="dom-stat-lbl">Accounts</div></div>
+        </div>
+        <div class="dom-hbar">
+          <div style="display:flex;justify-content:space-between;font-size:9px;font-family:var(--mono);color:var(--text3)"><span>Health</span><span style="color:${hc(d.avgHealth)}">${Math.round(d.avgHealth)||'—'}</span></div>
+          <div class="dom-htrack"><div class="dom-hfill" style="width:${Math.min(d.avgHealth,100)}%;background:${hc(d.avgHealth)}"></div></div>
+        </div>
+      </div>`).join('') || '<div class="empty-box">No domain data for this period</div>';
+
+    document.getElementById('tb-domain-stats').innerHTML = domains.map(d=>`<tr>
+      <td class="tdp" style="color:var(--accent2)">${d.domain}</td>
+      <td>${d.accounts.length}</td>
+      <td>${fmt(d.totalSent)}</td>
+      <td>${fmt(d.totalReplies)}</td>
+      <td>
+        <div class="ibar-wrap">
+          <span style="color:${rc(d.replyRate)};font-family:var(--mono);font-weight:700;min-width:46px">${pct(d.replyRate)}</span>
+          <div class="ibar"><div class="ibar-fill" style="width:${Math.min(d.replyRate/5*100,100)}%;background:${rc(d.replyRate)}"></div></div>
+        </div>
+      </td>
+      <td><span style="color:${bc(d.bounceRate)};font-family:var(--mono)">${pct(d.bounceRate)}</span></td>
+      <td>${fmt(d.totalOpened)}</td>
+      <td style="font-family:var(--mono)">${pct(d.openRate)}</td>
+      <td>
+        <div class="ibar-wrap">
+          <span style="color:${hc(d.avgHealth)};font-family:var(--mono);font-weight:700;min-width:30px">${d.avgHealth||'—'}</span>
+          <div class="ibar"><div class="ibar-fill" style="width:${d.avgHealth}%;background:${hc(d.avgHealth)}"></div></div>
+        </div>
+      </td>
+    </tr>`).join('') || `<tr><td colspan="9" class="empty-box">No domain data</td></tr>`;
+
+    document.getElementById('tb-accounts').innerHTML = allAccounts.map(a=>{
+      const h=a.health||0, rr=a.sent>0?(a.replies/a.sent*100).toFixed(2):'0.00';
+      // v2 confirmed fields: warmup_status (1=active,0=off), stat_warmup_score (0-100)
+      // Also try legacy fields as fallback
+      const wsCode = a.warmup_status;
+      const ws = wsCode === 1    ? 'active'
+               : wsCode === 0    ? 'off'
+               : wsCode === true ? 'active'
+               : a.warmup_enabled === true ? 'active'
+               : a.warmup?.status === 'active' ? 'active'
+               : 'off';
+      return `<tr>
+        <td class="tdp">${a.email}</td>
+        <td style="color:var(--accent);font-family:var(--mono);font-size:11px">${a._domain}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:5px">
+            <span class="badge ${ws==='active'?'ba':'bd'}">${ws}</span>
+            ${ws==='active'?'<span style="font-size:9px;color:var(--green);font-family:var(--mono)">🔥</span>':''}
+          </div>
+        </td>
+        <td>
+          <div class="ibar-wrap">
+            <span style="color:${hc(h)};font-family:var(--mono);font-weight:700;min-width:30px">${h?h+'%':'—'}</span>
+            <div class="ibar"><div class="ibar-fill" style="width:${Math.min(h,100)}%;background:${hc(h)}"></div></div>
+          </div>
+        </td>
+        <td>${fmt(a.sent||0)}</td>
+        <td>${fmt(a.replies||0)}</td>
+        <td><span style="color:${rc(+rr)};font-family:var(--mono);font-weight:700">${pct(rr)}</span></td>
+        <td><span style="color:${bc(+(a.sent>0?(a.bounced/a.sent*100).toFixed(2):0))};font-family:var(--mono)">${a.sent>0?pct((a.bounced||0)/a.sent*100):'—'}</span></td>
+        <td style="font-family:var(--mono);color:var(--text3)">${a.daily_limit||a.warmup?.limit||'—'}/day</td>
+      </tr>`;
+    }).join('') || `<tr><td colspan="9" class="empty-box">No accounts found</td></tr>`;
+
+    setTimeout(() => {
+      // Dynamic height: at least 24px per domain bar
+      const domCanvas = document.getElementById('c-dom-rr');
+      if (domCanvas) domCanvas.height = Math.max(260, domains.length * 28);
+      drawBarV(domains, 'c-dom-rr', 'domain', 'replyRate', d=>d.replyRate>=3?'rgba(22,163,74,0.85)':d.replyRate>=1?'rgba(79,110,247,0.85)':'rgba(217,119,6,0.85)');
+      const healthCanvas = document.getElementById('c-dom-health');
+      if (healthCanvas) healthCanvas.height = Math.max(260, domains.length * 28);
+      drawBarV(domains, 'c-dom-health', 'domain', 'avgHealth', d=>d.avgHealth>=80?'rgba(22,163,74,0.85)':d.avgHealth>=60?'rgba(217,119,6,0.85)':'rgba(220,38,38,0.85)', '');
+      drawMultiLine(domains, domDailyMap, start);
+      drawNormalDist(domains.filter(d=>d.totalSent>=10), avgRRAll, 'c-dom-dist');
+    }, 60);
+
+    syncState('ok',`Synced ${domains.length} domains · ${allAccounts.length} accounts · ${new Date().toLocaleTimeString()}`, start+' → '+end);
+  } catch(e) { showErr('dom-err', e.message); }
+}
+
+// ══════════════════════════════════════════════════════
+//  TIMELINE
+// ══════════════════════════════════════════════════════
+async function loadTimeline() {
+  syncState('loading','Loading timeline…');
+  document.getElementById('tl-err').innerHTML = '';
+  const { start, end } = getRange();
+  const ckey = `timeline:${start}:${end}`;
+
+  try {
+    const daily = await apiCached(ckey, () =>
+      apiFetch('/campaigns/analytics/daily', { start_date:start, end_date:end })
+    );
+    const arr = (Array.isArray(daily)?daily:[]).slice().reverse();
+
+    if (!arr.length) {
+      document.getElementById('tl-content').innerHTML = '<div class="empty-box">No activity data for this period</div>';
+      document.getElementById('tl-summary').style.display='none';
+      syncState('ok','Done'); return;
+    }
+
+    const totalSent = arr.reduce((s,d)=>s+n(d,'sent','contacted'),0);
+    const totalRep  = arr.reduce((s,d)=>s+n(d,'replies','unique_replies'),0);
+    const avgRR = totalSent>0?(totalRep/totalSent*100).toFixed(2):'0.00';
+
+    document.getElementById('tl-summary').style.display='';
+    const sentEl = document.getElementById('tl-sent');
+    const repEl  = document.getElementById('tl-rep');
+    const rrEl   = document.getElementById('tl-rr');
+    setTimeout(()=>{ animateCount(sentEl,totalSent); animateCount(repEl,totalRep); rrEl.textContent=pct(avgRR); }, 50);
+
+    // Timeline chart
+    document.getElementById('tl-chart-card').style.display='';
+    document.getElementById('tl-chart-sub').textContent=start+' → '+end;
+    setTimeout(()=>drawActivityChart(arr.slice().reverse(),'c-timeline'),60);
+
+    document.getElementById('tl-content').innerHTML = arr.map(d=>{
+      const sent=n(d,'sent','contacted'), rep=n(d,'replies','unique_replies');
+      const op=n(d,'opened','unique_opened'), opps=n(d,'opportunities');
+      const rr=sent>0?(rep/sent*100).toFixed(2):'0.00';
+      const date=d.date?.slice(0,10);
+      const rrGood=+rr>=2, rrLow=+rr<1&&sent>20;
+      return `<div class="tg">
+        <div class="tg-label">${dateLabel(date)} <span style="opacity:.4;font-size:8px;margin-left:4px">${date}</span></div>
+        <div class="tg-card">
+          <div class="tg-stat"><span class="tg-val" style="color:var(--accent)">${fmt(sent)}</span><span class="tg-lbl">Sent</span></div>
+          <div class="tg-div"></div>
+          <div class="tg-stat"><span class="tg-val" style="color:var(--green)">${fmt(rep)}</span><span class="tg-lbl">Replies</span></div>
+          <div class="tg-div"></div>
+          <div class="tg-stat"><span class="tg-val" style="color:${rrGood?'var(--green)':rrLow?'var(--red)':'var(--amber)'}">${rr}%</span><span class="tg-lbl">Reply Rate</span></div>
+          <div class="tg-div"></div>
+          <div class="tg-stat"><span class="tg-val" style="color:var(--amber)">${fmt(op)}</span><span class="tg-lbl">Opened</span></div>
+          <div class="tg-div"></div>
+          <div class="tg-stat"><span class="tg-val" style="color:var(--purple)">${fmt(opps)}</span><span class="tg-lbl">Opportunities</span></div>
+          <div class="tg-date-chip">
+            <div class="chip ${rrGood?'up':rrLow?'dn':'flat'}" style="font-size:9px">${rrGood?'↑ Good':rrLow?'↓ Low':'→ Avg'}</div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+    syncState('ok','Synced '+new Date().toLocaleTimeString(), start+' → '+end);
+  } catch(e) { showErr('tl-err', e.message); }
+}
+
+// ══════════════════════════════════════════════════════
+//  LEADERBOARD
+// ══════════════════════════════════════════════════════
+async function loadLeaderboard() {
+  syncState('loading','Loading leaderboard…');
+  document.getElementById('lb-err').innerHTML = '';
+  const { start, end } = getRange();
+  const ckey = `leaderboard:${start}:${end}`;
+  try {
+    const cached = cacheGet(ckey);
+    let campData;
+    if (cached) { campData = cached; }
+    else {
+      const [camps, analytics] = await Promise.all([
+        apiAll('/campaigns'),
+        apiFetch('/campaigns/analytics', {start_date:start,end_date:end,exclude_total_leads_count:true}),
+      ]);
+      const aList = Array.isArray(analytics)?analytics:[];
+      const campMap={}; aList.forEach(a=>campMap[a.campaign_id||a.id]=a);
+      campData = camps.map(c=>{
+        const a=campMap[c.id]||{};
+        const sent=n(a,'contacted','sent'), rep=n(a,'replies','unique_replies');
+        return {name:c.name,status:c.status,sent,rep,opps:n(a,'opportunities'),
+          rr:sent>0?+(rep/sent*100).toFixed(2):0};
+      }).filter(c=>c.sent>0);
+      cacheSet(ckey, campData);
+    }
+
+    const byRR  = [...campData].sort((a,b)=>b.rr-a.rr);
+    const byVol = [...campData].sort((a,b)=>b.sent-a.sent);
+
+    // Podium (top 3 by reply rate)
+    const medals = [
+      {rank:'🥇',cls:'gold',   label:'1st Place'},
+      {rank:'🥈',cls:'silver', label:'2nd Place'},
+      {rank:'🥉',cls:'bronze', label:'3rd Place'},
+    ];
+    document.getElementById('lb-podium').innerHTML = byRR.slice(0,3).map((c,i)=>{
+      const m = medals[i]||medals[2];
+      return `<div class="lb-card ${m.cls}">
+        <div class="lb-rank">${m.rank}</div>
+        <div class="lb-name">${c.name}</div>
+        <div class="lb-rr" style="color:${rc(c.rr)}">${c.rr.toFixed(2)}%</div>
+        <div class="lb-sub">${fmt(c.sent)} sent · ${fmt(c.rep)} replies</div>
+      </div>`;
+    }).join('') + (byRR.length<1?'<div class="empty-box">No data</div>':'');
+
+    const rankCell = (i) => `<td style="font-size:${i<3?'18px':'12px'};text-align:center">${i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)}</td>`;
+    document.getElementById('tb-lb-rr').innerHTML = byRR.slice(0,10).map((c,i)=>`<tr>
+      ${rankCell(i)}
+      <td class="tdp">${c.name}</td>
+      <td><span style="color:${rc(c.rr)};font-family:var(--mono);font-weight:800">${pct(c.rr)}</span></td>
+      <td>${fmt(c.sent)}</td>
+      <td>${fmt(c.rep)}</td>
+      <td style="color:var(--purple)">${fmt(c.opps)}</td>
+    </tr>`).join('');
+
+    document.getElementById('tb-lb-vol').innerHTML = byVol.slice(0,10).map((c,i)=>`<tr>
+      ${rankCell(i)}
+      <td class="tdp">${c.name}</td>
+      <td style="font-family:var(--mono);font-weight:700">${fmt(c.sent)}</td>
+      <td><span style="color:${rc(c.rr)};font-family:var(--mono);font-weight:700">${pct(c.rr)}</span></td>
+      <td>${fmt(c.rep)}</td>
+    </tr>`).join('');
+
+    renderCmpList('lb-cmp', byRR, 'rr', 'name');
+    syncState('ok','Synced '+new Date().toLocaleTimeString(), start+' → '+end);
+  } catch(e) { showErr('lb-err', e.message); }
+}
+
+// ══════════════════════════════════════════════════════
+//  ALERTS
+// ══════════════════════════════════════════════════════
+async function loadAlerts() {
+  syncState('loading','Checking health…');
+  document.getElementById('al-err').innerHTML = '';
+  const { start, end } = getRange();
+  try {
+    const [camps, accounts] = await Promise.all([apiAll('/campaigns'), apiAll('/accounts')]);
+    const analytics = await apiFetch('/campaigns/analytics', {start_date:start,end_date:end,exclude_total_leads_count:true});
+    const aList = Array.isArray(analytics)?analytics:[];
+    const campMap={}; aList.forEach(a=>campMap[a.campaign_id||a.id]=a);
+
+    const alerts = [];
+
+    // Campaign reply rate alerts
+    camps.forEach(c=>{
+      const a=campMap[c.id]||{};
+      const sent=n(a,'contacted','sent'), rep=n(a,'replies','unique_replies');
+      if (sent<10) return;
+      const rr=rep/sent*100;
+      if (rr<0.5)       alerts.push({sev:'critical',type:'reply',entity:c.name,msg:`Reply rate ${rr.toFixed(2)}% is critically low — check copy, targeting, and sending time`,val:rr.toFixed(2)+'%'});
+      else if (rr<1.5)  alerts.push({sev:'warning', type:'reply',entity:c.name,msg:`Reply rate ${rr.toFixed(2)}% is below the healthy 1.5% threshold`,val:rr.toFixed(2)+'%'});
+    });
+
+    // Per-account bounce alerts
+    const emails = accounts.map(a=>a.email).filter(Boolean);
+    try {
+      // Fetch analytics for ALL accounts in controlled batches
+      const alertAcctAnalytics = [];
+      const alertResults = await batchFetch(
+        emails, 20, 3,
+        batch => apiFetch('/accounts/analytics/daily', { emails:batch.join(','), start_date:start, end_date:end })
+      );
+      alertResults.forEach(r => { if (Array.isArray(r)) alertAcctAnalytics.push(...r); });
+      const acctData = alertAcctAnalytics;
+      const acctAgg = {};
+      (Array.isArray(acctData)?acctData:[]).forEach(row=>{
+        const e=row.email_account;
+        if (!acctAgg[e]) acctAgg[e]={sent:0,bounced:0};
+        acctAgg[e].sent    += n(row,'sent');
+        acctAgg[e].bounced += n(row,'bounced','bounces');
+      });
+      Object.entries(acctAgg).forEach(([email,s])=>{
+        if (s.sent<10) return;
+        const br=s.bounced/s.sent*100;
+        if (br>=5)      alerts.push({sev:'critical',type:'bounce',entity:email,msg:`Bounce rate ${br.toFixed(1)}% — exceeds 5% critical limit. Pause and review domain health immediately.`,val:br.toFixed(1)+'%'});
+        else if (br>=3) alerts.push({sev:'warning', type:'bounce',entity:email,msg:`Bounce rate ${br.toFixed(1)}% is above 3% warning threshold`,val:br.toFixed(1)+'%'});
+      });
+    } catch {}
+
+    // Account health alerts
+    accounts.forEach(a=>{
+      const h = a._health || a.stat_warmup_score || a.warmup?.health_score || a.health_score || 0;
+      if (h>0&&h<60) alerts.push({sev:'critical',type:'health',entity:a.email,msg:`Health score ${h}/100 — warmup may have issues or account is being flagged`,val:`${h}/100`});
+    });
+
+    alerts.sort((a,b)=>(a.sev==='critical'?0:1)-(b.sev==='critical'?0:1));
+    const crits=alerts.filter(a=>a.sev==='critical').length;
+    const warns=alerts.filter(a=>a.sev==='warning').length;
+
+    document.getElementById('al-cards').innerHTML =
+      buildCard('red',   'Critical Alerts',   {display:''+crits,raw:crits,float:false}, 'Immediate action needed', crits>0?{cls:'dn',icon:'⚠ ',text:'Act now'}:{cls:'up',icon:'✓ ',text:'Clear'}) +
+      buildCard('amber', 'Warnings',          {display:''+warns,raw:warns,float:false}, 'Monitor closely', warns>0?{cls:'flat',icon:'~ ',text:'Watch'}:{cls:'up',icon:'✓ ',text:'Clear'}) +
+      buildCard('green', 'Total Health Score',{display:crits+warns===0?'100':''+Math.max(0,100-(crits*15)-(warns*7)),raw:Math.max(0,100-(crits*15)-(warns*7)),float:false}, crits+warns===0?'All systems healthy':'Issues detected', {cls:crits+warns===0?'up':'dn',icon:crits+warns===0?'✓ ':'! ',text:crits+warns===0?'Healthy':'Action needed'});
+
+    setTimeout(() => initCardAnimations('al-cards'), 50);
+
+    // Update nav badge
+    const badge = document.getElementById('alert-badge');
+    const total = crits + warns;
+    if (total > 0) { badge.textContent = total; badge.style.display = ''; }
+    else badge.style.display = 'none';
+
+    const ICONS = {
+      reply:  `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+      bounce: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>`,
+      health: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-6l-2 3-4-9-2 6H2"/></svg>`,
+    };
+
+    document.getElementById('al-list').innerHTML = alerts.length
+      ? alerts.map(a=>`
+          <div class="al-item ${a.sev}" onclick="this.style.opacity=this.style.opacity==='.5'?'1':'.5'">
+            <div class="al-icon ${a.sev}">${ICONS[a.type]||ICONS.reply}</div>
+            <div class="al-body">
+              <div class="al-title">${a.entity}</div>
+              <div class="al-desc">${a.msg}</div>
+            </div>
+            <div class="al-meta">
+              <span class="badge ${a.sev==='critical'?'bcrit':'bp'}">${a.sev}</span>
+              <span style="font-family:var(--mono);font-size:12px;color:var(--text3);font-weight:700">${a.val}</span>
+            </div>
+          </div>`).join('')
+      : `<div class="empty-box" style="border:1px solid var(--border);border-radius:var(--rxl);background:var(--bg1)">
+          <div style="font-size:32px;margin-bottom:10px">✓</div>
+          <div style="color:var(--green);font-weight:700;font-size:13px">All systems healthy</div>
+          <div style="margin-top:4px;color:var(--text3)">No alerts for this period</div>
+        </div>`;
+
+    syncState('ok','Synced '+new Date().toLocaleTimeString(), start+' → '+end);
+    if (crits > 0) toast(`${crits} critical alert${crits>1?'s':''} require attention`, 'error', 5000);
+    else if (warns > 0) toast(`${warns} warning${warns>1?'s':''} detected`, 'info', 3000);
+    else toast('All systems healthy', 'success', 2000);
+  } catch(e) { showErr('al-err', e.message); }
+}
+
+// ══════════════════════════════════════════════════════
+//  AUTO-REFRESH every 15 min
+// ══════════════════════════════════════════════════════
+setInterval(() => {
+  CACHE.clear();
+  loadPage(currentPage);
+}, 15 * 60 * 1000);
+
+// ══════════════════════════════════════════════════════
+//  BOOT
+// ══════════════════════════════════════════════════════
+document.getElementById('cs').value = daysAgo(14);
+document.getElementById('ce').value = today();
+loadOverview();
+</script>
+</body>
+</html>
